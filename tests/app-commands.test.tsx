@@ -63,7 +63,9 @@ const runtime: AppRuntime = {
   openUrl: vi.fn(async () => undefined),
   faviconUrl: vi.fn(() => undefined),
   requestHostPermissions: vi.fn(async () => true),
-  notifyBackground: vi.fn(async () => undefined),
+    notifyBackground: vi.fn(async () => undefined),
+    searchHistory: vi.fn(async () => []),
+    loadUsageStats: vi.fn(async () => []),
 };
 
 describe("App natural-language slash commands", () => {
@@ -103,7 +105,7 @@ describe("App natural-language slash commands", () => {
     );
 
     render(createElement(App, { runtime }));
-    const input = await screen.findByRole("textbox", { name: "搜索网页" });
+    const input = await screen.findByRole("textbox", { name: "AI 搜索本地网址" });
     fireEvent.change(input, { target: { value: "/" } });
 
     expect(screen.getByLabelText("自然语言命令示例")).toBeInTheDocument();
@@ -188,7 +190,7 @@ describe("App natural-language slash commands", () => {
     vi.stubGlobal("fetch", fetchMock);
 
     render(createElement(App, { runtime }));
-    const input = await screen.findByRole("textbox", { name: "搜索网页" });
+    const input = await screen.findByRole("textbox", { name: "AI 搜索本地网址" });
     const command = "/把所有出海相关的书签移动到出海分类，不创建小分组";
     fireEvent.change(input, { target: { value: command } });
     fireEvent.submit(input.closest("form")!);

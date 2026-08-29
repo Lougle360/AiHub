@@ -7,7 +7,7 @@
 
 - [x] 使用 Apache-2.0，并添加根目录 `LICENSE` 与 `NOTICE`。
 - [x] 用本项目生成素材替换五张权属不明的 WebP，并记录提示词、源/发布哈希与转换参数。
-- [x] 确认公开仓库为 `zuogl/SmartAINewTab`，普通问题使用 GitHub Issues。
+- [x] 确认公开仓库为 `zuogl/Ai Hub`，普通问题使用 GitHub Issues。
 - [x] 运行 secret、私人导出、截图、缓存和大文件扫描。
 - [x] 运行扩展、Worker、官网完整 CI。
 - [x] 根仓库已经公开；后续发布继续执行 secret、隐私数据和构建产物边界检查。

@@ -53,10 +53,6 @@ export function normalizeScreenDisplayPreferences(
       typeof stored.showTime === "boolean"
         ? stored.showTime
         : DEFAULT_SETTINGS.screenDisplay.showTime,
-    showDailyQuote:
-      typeof stored.showDailyQuote === "boolean"
-        ? stored.showDailyQuote
-        : DEFAULT_SETTINGS.screenDisplay.showDailyQuote,
     alwaysShowCategoryRail:
       typeof stored.alwaysShowCategoryRail === "boolean"
         ? stored.alwaysShowCategoryRail

@@ -1,11 +1,11 @@
-# SmartAINewTab 隐私政策
+# Ai Hub 隐私政策
 
 生效日期：2026 年 8 月 8 日  
-适用范围：SmartAINewTab Chrome 扩展、SmartAINewTab 同步 Worker 和官方网站。
+适用范围：Ai Hub Chrome 扩展、Ai Hub 同步 Worker 和官方网站。
 
-SmartAINewTab 的单一用途是帮助用户搜索、整理、维护和备份自己的 Chrome 书签。
+Ai Hub 的单一用途是帮助用户搜索、整理、维护和备份自己的 Chrome 书签。
 扩展默认本地运行；AI、网页元数据读取、书签体检、网络小组件、Google 登录和云备份
-分别由用户动作或用户明确开启的设置触发。SmartAINewTab 不出售用户数据，不使用广告或
+分别由用户动作或用户明确开启的设置触发。Ai Hub 不出售用户数据，不使用广告或
 用户画像 SDK。
 
 ## 1. 处理的数据
@@ -52,7 +52,7 @@ Open Graph 标题/描述和图标地址；读取遇到 `<body>` 后停止，不�
 favicon 路径。图标请求限制为同源公开 HTTP(S) 地址，使用 `credentials: "omit"`、
 `no-referrer`、手动跳转、30 秒超时和 256 KB 响应上限，不携带登录 Cookie，也不会
 跨站跟随图标跳转。失败时会回退到 Chrome 的内部 favicon 服务。目标网站仍可能记录
-该匿名请求的 IP、User-Agent 和时间；SmartAINewTab 不申请 `cookies` 权限，不能读取、
+该匿名请求的 IP、User-Agent 和时间；Ai Hub 不申请 `cookies` 权限，不能读取、
 显示或保存 Cookie。
 
 ## 2. 哪些数据会发送到用户选择的 AI Provider
@@ -68,20 +68,20 @@ endpoint。根据功能，请求可能包含：
 - 为约束模型输出所需的系统提示和结构化任务说明。
 
 Provider API Key 会作为认证信息直接发送给该 Provider，但只保存在本机，不进入
-SmartAINewTab 源码、导出备份、云备份或 Worker。Provider 对请求的保存、训练和保留
-规则由用户选择的 Provider 自己的隐私政策和账户设置决定；SmartAINewTab 无法替用户
+Ai Hub 源码、导出备份、云备份或 Worker。Provider 对请求的保存、训练和保留
+规则由用户选择的 Provider 自己的隐私政策和账户设置决定；Ai Hub 无法替用户
 控制第三方 Provider 的保留期限。
 
 ## 3. Google 登录数据
 
-用户点击“使用 Google 登录”后，SmartAINewTab 请求 Google 返回稳定账户标识
+用户点击“使用 Google 登录”后，Ai Hub 请求 Google 返回稳定账户标识
 （`sub`）、已验证邮箱、显示名和头像 URL。用途仅限于：
 
-- 创建并识别 SmartAINewTab 同步账户；
+- 创建并识别 Ai Hub 同步账户；
 - 在扩展内显示当前登录账户；
 - 把端到端加密备份及其版本关联到正确用户。
 
-SmartAINewTab 不请求 Gmail、Google Drive、联系人或日历权限，不读取 Google 密码。
+Ai Hub 不请求 Gmail、Google Drive、联系人或日历权限，不读取 Google 密码。
 Google OAuth 页面可能使用用户现有的 Google Cookie 完成登录；扩展只接收一次性授权码，
 Worker 验证 ID Token 后创建随机会话令牌。
 
@@ -105,7 +105,7 @@ Cloudflare 中的数据分布和保留规则如下：
 
 Worker 已关闭 Cloudflare invocation logs，只写入失败请求的方法、路径和错误类别等结构化
 诊断信息。Cloudflare 仍会为传输、安全和平台运行处理 IP 地址、User-Agent 和基础请求
-元数据；这些数据不写入 SmartAINewTab 的 D1 或 R2 业务表。
+元数据；这些数据不写入 Ai Hub 的 D1 或 R2 业务表。
 
 D1 的 Time Travel 灾难恢复副本按 Cloudflare 套餐最多保留 7 天（Free）或 30 天
 （Paid）。用户删除后，数据会立即从活动业务表和私有 R2 bucket 移除，但已删除的 D1
@@ -113,11 +113,11 @@ D1 的 Time Travel 灾难恢复副本按 Cloudflare 套餐最多保留 7 天（F
 
 ## 5. Cookie 使用边界和书签体检
 
-- SmartAINewTab 扩展和官网不设置广告、分析或用户画像 Cookie。
+- Ai Hub 扩展和官网不设置广告、分析或用户画像 Cookie。
 - 官网 Plausible 统计不写入 Cookie 或 localStorage；手动语言选择仍使用一个功能性语言 Cookie。
 - 页面 `head`、网络小组件和普通/自动书签体检使用 `credentials: "omit"`。
 - favicon 请求与页面 `head` 请求相同，均明确使用 `credentials: "omit"`，不会携带登录 Cookie。
-- Google 登录页使用 Google 自己的登录 Cookie；SmartAINewTab 不读取该 Cookie。
+- Google 登录页使用 Google 自己的登录 Cookie；Ai Hub 不读取该 Cookie。
 - 只有当 401/403 或疑似登录跳转被归类为“访问受限”后，用户主动点击“带 Cookie
   复检全部”、查看网址清单并再次确认，扩展才会在该次 GET 复检中使用
   `credentials: "include"`。浏览器按 Cookie/SameSite 规则决定实际发送内容，目标
@@ -126,7 +126,7 @@ D1 的 Time Travel 灾难恢复副本按 Cloudflare 套餐最多保留 7 天（F
 
 ## 6. 数据共享和第三方处理者
 
-SmartAINewTab 仅在提供用户选择的功能所必需时向以下接收方传输数据：
+Ai Hub 仅在提供用户选择的功能所必需时向以下接收方传输数据：
 
 - 用户选择的 AI Provider：接收第 2 节列出的 AI 请求数据和 API Key；
 - Google：处理用户主动发起的 OAuth 登录；
@@ -135,7 +135,7 @@ SmartAINewTab 仅在提供用户选择的功能所必需时向以下接收方传
 - 书签目标网站：接收 favicon、页面 `head` 或体检请求；
 - 小组件数据源：接收对应公开 API 请求，例如用户选择的天气城市或汇率参数。
 
-SmartAINewTab 不向广告平台、数据经纪商或信息转售商出售或转移用户数据，不使用用户数据
+Ai Hub 不向广告平台、数据经纪商或信息转售商出售或转移用户数据，不使用用户数据
 做个性化广告、信用评估或与单一用途无关的分析。除用户对具体数据的明确支持授权、
 安全调查、法律要求或合规的匿名聚合内部运营外，不允许人工读取用户数据。
 
@@ -159,13 +159,13 @@ SmartAINewTab 不向广告平台、数据经纪商或信息转售商出售或转
 
 ## 8. Chrome Web Store Limited Use
 
-SmartAINewTab 对 Chrome 和 Google API 数据的使用限于提供或改进公开说明的单一用途，
+Ai Hub 对 Chrome 和 Google API 数据的使用限于提供或改进公开说明的单一用途，
 并遵守 Chrome Web Store User Data Policy 的 Limited Use 要求。
 
 > The use of information received from Google APIs will adhere to the Chrome Web Store User Data Policy, including the Limited Use requirements.
 
 ## 9. 变更与支持
 
-如果数据处理方式发生实质变化，SmartAINewTab 会在收集前于扩展界面和本政策中显著说明，
+如果数据处理方式发生实质变化，Ai Hub 会在收集前于扩展界面和本政策中显著说明，
 并在需要时重新取得同意。政策更新会修改本页生效日期。使用帮助、隐私问题和账户删除
 说明见官网 `/support` 与 `/account-deletion`。

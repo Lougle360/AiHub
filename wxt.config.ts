@@ -34,6 +34,10 @@ export default defineConfig({
       "alarms",
       "favicon",
       "identity",
+      "identity.email",
+      "history",
+      "tabs",
+      "idle",
     ],
     optional_host_permissions: [
       "https://*/*",

@@ -50,7 +50,7 @@ for (const [installPath, lockEntry] of Object.entries(lock.packages ?? {})) {
 }
 
 const lines = [
-  "SmartAINewTab Third-Party Notices",
+  "Ai Hub Third-Party Notices",
   "================================",
   "",
   "This file is generated from package-lock.json and installed production dependencies.",

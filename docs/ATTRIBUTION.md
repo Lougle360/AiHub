@@ -1,6 +1,6 @@
 # 参考与归属
 
-SmartAINewTab 的实现代码为新写代码，没有整体复制参考项目。
+Ai Hub 的实现代码为新写代码，没有整体复制参考项目。
 
 设计与交互调研参考：
 
@@ -18,7 +18,7 @@ Inter 字体通过 Fontsource 打包，字体按 SIL Open Font License 1.1 分�
 `public/assets/backgrounds/` 中的五张 WebP 也已在 2026 年 8 月 8 日重新生成，
 没有使用输入图片或第三方视觉参考。逐张提示词、源 PNG 与发布 WebP 的 SHA-256、
 转换参数和人工检查边界见 [BACKGROUND_ASSET_PROVENANCE.md](BACKGROUND_ASSET_PROVENANCE.md)。
-SmartAINewTab 的几何字标先使用 OpenAI ImageGen 做无输入图的构图探索，再在本仓库
+Ai Hub 的几何字标先使用 OpenAI ImageGen 做无输入图的构图探索，再在本仓库
 重新绘制为确定性 SVG；正式源文件位于 `assets/brand/smart-ai-new-tab-app-icon.svg` 与
 `assets/brand/smart-ai-new-tab-mark.svg`。商店宣传图是本仓库内新写的 SVG，源文件位于
 `store-assets/source/small-promo.svg`。

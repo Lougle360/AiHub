@@ -121,7 +121,6 @@ describe("cloud endpoint defaults", () => {
     await expect(loadSettings()).resolves.toMatchObject({
       screenDisplay: {
         showTime: false,
-        showDailyQuote: false,
         alwaysShowCategoryRail: true,
         showEmptyUncategorizedCategory: true,
         timeStyle: "serif",
@@ -130,6 +129,31 @@ describe("cloud endpoint defaults", () => {
         showLunarDate: false,
       },
     });
+  });
+
+  it("drops removed widget and daily-quote settings from legacy records", async () => {
+    localStorage.setItem(
+      "smart-new-tab:smartNewTab.settings.v1",
+      JSON.stringify({
+        ...DEFAULT_SETTINGS,
+        widgets: {
+          enabled: true,
+          activeIds: ["weather", "calendar"],
+          weatherLocationId: "shanghai",
+          currencyBase: "CNY",
+          currencyQuote: "USD",
+        },
+        screenDisplay: {
+          ...DEFAULT_SETTINGS.screenDisplay,
+          showDailyQuote: true,
+        },
+      }),
+    );
+
+    const settings = await loadSettings();
+
+    expect(settings).not.toHaveProperty("widgets");
+    expect(settings.screenDisplay).not.toHaveProperty("showDailyQuote");
   });
 
   it("persists bounded command undo and redo snapshots", async () => {

@@ -17,9 +17,7 @@ import {
   ImageSquare,
   Info,
   Play,
-  Quotes,
   SignOut,
-  SquaresFour,
   Stop,
   Tag,
   Trash,
@@ -40,7 +38,6 @@ import type {
   CloudState,
   LanguagePreference,
   ProviderConfig,
-  WidgetPreferences,
   WorkspaceLayout,
 } from "@/domain/types";
 import {
@@ -70,12 +67,15 @@ import {
 } from "@/i18n";
 import { BackgroundSettings } from "./BackgroundSettings";
 import { HomeClock } from "./HomeClock";
-import { WidgetSettings } from "./WidgetSettings";
 import { BookmarkHealthSettings } from "./BookmarkHealthSettings";
+import { BookmarkImportStatus } from "./BookmarkImportStatus";
+import type { BookmarkImportSummary } from "@/domain/bookmarkImport";
 
 const CLOCK_STYLE_PREVIEW_DATE = new Date(2026, 7, 3, 16, 28, 9);
 
 interface SettingsPanelProps {
+  embedded?: boolean;
+  embeddedNavigation?: boolean;
   settings: AppSettings;
   bookmarks: BookmarkRecord[];
   workspace?: WorkspaceLayout;
@@ -83,6 +83,8 @@ interface SettingsPanelProps {
   cloudState: CloudState;
   backgroundAssets?: BackgroundAsset[];
   initialSection?: SettingsSectionId;
+  bookmarkImportSummary?: BookmarkImportSummary;
+  bookmarkImportBusy?: boolean;
   onSave(next: AppSettings): Promise<boolean>;
   onStartTagging(
     scope: AiTaggingScope,
@@ -117,16 +119,18 @@ interface SettingsPanelProps {
   onDeleteHealthBookmarks?(bookmarkIds: string[]): Promise<void>;
   onMergeHealthDuplicates?(primaryId: string, duplicateIds: string[]): Promise<void>;
   onRestoreHealthSnapshot?(snapshotId: string): Promise<void>;
+  onRefreshChromeBookmarks?(): Promise<void>;
 }
 
 export type SettingsSectionId =
+  | "overview"
   | "provider"
+  | "organize"
   | "tagging"
   | "health"
   | "backup"
   | "cloud"
   | "background"
-  | "widgets"
   | "display"
   | "general";
 
@@ -134,9 +138,17 @@ const SETTINGS_SECTION_COPY: Record<
   SettingsSectionId,
   { title: TranslationKey; description: TranslationKey }
 > = {
+  overview: {
+    title: "设置" as TranslationKey,
+    description: "集中管理 AI、书签数据与界面体验。" as TranslationKey,
+  },
   provider: {
     title: "AI 与模型",
     description: "选择国内外主流大模型服务商、模型与本地 BYOK 密钥。",
+  },
+  organize: {
+    title: "AI整理",
+    description: "使用现有 AI 标签检查书签，并在确认后整理分类与分组。",
   },
   tagging: {
     title: "AI 标签任务",
@@ -152,19 +164,15 @@ const SETTINGS_SECTION_COPY: Record<
   },
   cloud: {
     title: "账户与云同步",
-    description: "连接 Google 账户，并通过 SmartAINewTab 云端保存端到端加密备份。",
+    description: "连接 Google 账户，并通过 Ai Hub 云端保存端到端加密备份。",
   },
   background: {
     title: "背景与外观",
     description: "选择、上传并轮播新标签页背景，实时预览最终效果。",
   },
-  widgets: {
-    title: "小部件中心",
-    description: "从 13 种预设中选择 2–8 个，并配置首屏顺序与数据偏好。",
-  },
   display: {
     title: "屏幕展示",
-    description: "控制首页时间与每日古籍警句，并选择时间的排版样式。",
+    description: "控制首页时间与日期，并选择时间的排版样式。",
   },
   general: {
     title: "通用偏好",
@@ -173,6 +181,8 @@ const SETTINGS_SECTION_COPY: Record<
 };
 
 export function SettingsPanel({
+  embedded = false,
+  embeddedNavigation = false,
   settings,
   bookmarks,
   workspace,
@@ -180,6 +190,8 @@ export function SettingsPanel({
   cloudState,
   backgroundAssets = [],
   initialSection = "tagging",
+  bookmarkImportSummary,
+  bookmarkImportBusy = false,
   onSave,
   onStartTagging,
   onUndoAiOrganization,
@@ -202,6 +214,7 @@ export function SettingsPanel({
   onDeleteHealthBookmarks,
   onMergeHealthDuplicates,
   onRestoreHealthSnapshot,
+  onRefreshChromeBookmarks,
 }: SettingsPanelProps) {
   const { t, localize } = useI18n();
   const healthWorkspace = workspace ?? buildWorkspaceFromBookmarks(bookmarks);
@@ -296,12 +309,11 @@ export function SettingsPanel({
   const [autoOrganizeBookmarks, setAutoOrganizeBookmarks] = useState(
     settings.autoOrganizeBookmarks,
   );
-  const [openInNewTab, setOpenInNewTab] = useState(settings.openInNewTab);
+  const [openInNewTab] = useState(true);
   const [bookmarkHealth, setBookmarkHealth] = useState(
     settings.bookmarkHealth,
   );
   const [screenDisplay, setScreenDisplay] = useState(settings.screenDisplay);
-  const [widgets, setWidgets] = useState<WidgetPreferences>(settings.widgets);
   const [background, setBackground] = useState<BackgroundPreferences>(
     settings.background,
   );
@@ -324,7 +336,11 @@ export function SettingsPanel({
     () => new Set(),
   );
   const [activeSection, setActiveSection] =
-    useState<SettingsSectionId>(initialSection);
+    useState<SettingsSectionId>(initialSection === "display" ? "general" : initialSection);
+
+  useEffect(() => {
+    setActiveSection(initialSection === "display" ? "general" : initialSection);
+  }, [initialSection]);
   const backupInputRef = useRef<HTMLInputElement>(null);
   const settingsBodyRef = useRef<HTMLDivElement>(null);
   const cloudMergeButtonRef = useRef<HTMLButtonElement>(null);
@@ -338,7 +354,6 @@ export function SettingsPanel({
     openInNewTab !== settings.openInNewTab ||
     JSON.stringify(bookmarkHealth) !== JSON.stringify(settings.bookmarkHealth) ||
     JSON.stringify(screenDisplay) !== JSON.stringify(settings.screenDisplay) ||
-    JSON.stringify(widgets) !== JSON.stringify(settings.widgets) ||
     JSON.stringify(background) !== JSON.stringify(settings.background);
 
   const footerMessage =
@@ -361,10 +376,6 @@ export function SettingsPanel({
   useEffect(() => {
     setScreenDisplay(settings.screenDisplay);
   }, [settings.screenDisplay]);
-
-  useEffect(() => {
-    setWidgets(settings.widgets);
-  }, [settings.widgets]);
 
   useEffect(() => {
     setBookmarkHealth(settings.bookmarkHealth);
@@ -424,7 +435,6 @@ export function SettingsPanel({
       openInNewTab,
       bookmarkHealth,
       screenDisplay,
-      widgets,
       background,
     });
     setMessage(
@@ -539,8 +549,8 @@ export function SettingsPanel({
   }
 
   return (
-    <div className="settings-content">
-      <aside className="settings-sidebar" aria-label={t("设置分类")}>
+    <div className={`settings-content${embedded ? " embedded" : ""}`}>
+      {!embedded && <aside className="settings-sidebar" aria-label={t("设置分类")}>
         <nav className="settings-navigation">
           <button
             className={activeSection === "provider" ? "is-active" : ""}
@@ -549,6 +559,14 @@ export function SettingsPanel({
           >
             <Brain size={20} weight="duotone" />
             <span>{t("AI 与模型")}</span>
+          </button>
+          <button
+            className={activeSection === "organize" ? "is-active" : ""}
+            onClick={() => setActiveSection("organize")}
+            aria-current={activeSection === "organize" ? "page" : undefined}
+          >
+            <ArrowClockwise size={20} weight="duotone" />
+            <span>{t("AI整理")}</span>
           </button>
           <button
             className={activeSection === "tagging" ? "is-active" : ""}
@@ -591,22 +609,6 @@ export function SettingsPanel({
             <span>{t("通用偏好")}</span>
           </button>
           <button
-            className={activeSection === "widgets" ? "is-active" : ""}
-            onClick={() => setActiveSection("widgets")}
-            aria-current={activeSection === "widgets" ? "page" : undefined}
-          >
-            <SquaresFour size={20} weight="duotone" />
-            <span>{t("小部件中心")}</span>
-          </button>
-          <button
-            className={activeSection === "display" ? "is-active" : ""}
-            onClick={() => setActiveSection("display")}
-            aria-current={activeSection === "display" ? "page" : undefined}
-          >
-            <Clock size={20} weight="duotone" />
-            <span>{t("屏幕展示")}</span>
-          </button>
-          <button
             className={activeSection === "background" ? "is-active" : ""}
             onClick={() => setActiveSection("background")}
             aria-current={activeSection === "background" ? "page" : undefined}
@@ -615,16 +617,61 @@ export function SettingsPanel({
             <span>{t("背景与外观")}</span>
           </button>
         </nav>
-      </aside>
+      </aside>}
 
       <main className="settings-main">
+        {embedded && embeddedNavigation && (
+          <div className="settings-embedded-tabs" role="tablist" aria-label="设置页面">
+            {(["overview", "provider", "organize", "tagging", "health", "backup", "cloud", "background", "general"] as const).map((section) => (
+              <button
+                key={section}
+                role="tab"
+                aria-selected={activeSection === section}
+                className={activeSection === section ? "is-active" : ""}
+                onClick={() => setActiveSection(section)}
+              >
+                {section === "overview" ? "设置总览" : t(SETTINGS_SECTION_COPY[section].title)}
+              </button>
+            ))}
+          </div>
+        )}
         <header className="settings-page-header">
           <div>
-            <h2>{t(SETTINGS_SECTION_COPY[activeSection].title)}</h2>
+            <h2>{activeSection === "overview" ? "设置中心" : t(SETTINGS_SECTION_COPY[activeSection].title)}</h2>
             <p>{t(SETTINGS_SECTION_COPY[activeSection].description)}</p>
           </div>
         </header>
         <div className="settings-page-body" ref={settingsBodyRef}>
+      {activeSection === "overview" && (
+        <section className="settings-overview" aria-label="设置总览">
+          <SettingsOverviewGroup
+            title="AI 能力"
+            items={[
+              ["provider", "01", "AI 与模型", "配置模型服务商、模型和本地密钥。"],
+              ["organize", "02", "AI整理", "检查标签并整理收藏分类与分组。"],
+              ["tagging", "03", "AI 标签任务", "批量处理未标注网址并查看进度。"],
+            ]}
+            onOpen={setActiveSection}
+          />
+          <SettingsOverviewGroup
+            title="书签与数据"
+            items={[
+              ["health", "04", "书签体检", "识别重复网址、死链和异常跳转。"],
+              ["backup", "05", "备份与恢复", "导出或恢复分类、分组和标签。"],
+              ["cloud", "06", "账户与云同步", "管理加密云备份与账户连接。"],
+            ]}
+            onOpen={setActiveSection}
+          />
+          <SettingsOverviewGroup
+            title="界面体验"
+            items={[
+              ["general", "07", "通用偏好", "调整语言、检索与网址打开方式。"],
+              ["background", "08", "背景与外观", "管理首页背景与视觉体验。"],
+            ]}
+            onOpen={setActiveSection}
+          />
+        </section>
+      )}
       {activeSection === "provider" && (
       <section className="settings-section">
         <div className="settings-heading">
@@ -841,7 +888,7 @@ export function SettingsPanel({
             <p>
               登录会向 Google 请求稳定账户标识、已验证邮箱、显示名和头像，
               仅用于创建并显示同步账户；不会读取 Gmail 或 Google Drive。
-              书签在浏览器内加密后才上传到 SmartAINewTab 云端。
+              书签在浏览器内加密后才上传到 Ai Hub 云端。
             </p>
           </div>
         </div>
@@ -1003,7 +1050,7 @@ export function SettingsPanel({
       </section>
       )}
 
-      {activeSection === "tagging" && (
+      {(activeSection === "organize" || activeSection === "tagging") && (
       <section className="settings-section settings-section-tagging">
         <div className="settings-heading">
           <Tag size={22} weight="duotone" />
@@ -1288,6 +1335,14 @@ export function SettingsPanel({
 
       {activeSection === "general" && (
       <section className="settings-section compact-settings">
+        {bookmarkImportSummary && onRefreshChromeBookmarks && (
+          <BookmarkImportStatus
+            compact
+            summary={bookmarkImportSummary}
+            busy={bookmarkImportBusy}
+            onRefresh={onRefreshChromeBookmarks}
+          />
+        )}
         <label className="language-setting-row">
           <span className="switch-copy">
             <strong>{t("界面语言")}</strong>
@@ -1319,32 +1374,6 @@ export function SettingsPanel({
             type="checkbox"
             checked={includeSummaries}
             onChange={(event) => setIncludeSummaries(event.target.checked)}
-          />
-        </label>
-        <label className="switch-row">
-          <span>{t("默认在新标签页打开网址")}</span>
-          <input
-            type="checkbox"
-            checked={openInNewTab}
-            onChange={(event) => setOpenInNewTab(event.target.checked)}
-          />
-        </label>
-        <label className="switch-row">
-          <span className="switch-copy">
-            <strong>{t("始终显示右侧一级分类")}</strong>
-            <small>
-              {t("关闭后分类栏隐藏，鼠标移动到屏幕最右侧时立即显示")}
-            </small>
-          </span>
-          <input
-            type="checkbox"
-            checked={screenDisplay.alwaysShowCategoryRail}
-            onChange={(event) =>
-              setScreenDisplay((current) => ({
-                ...current,
-                alwaysShowCategoryRail: event.target.checked,
-              }))
-            }
           />
         </label>
         <label className="switch-row">
@@ -1383,22 +1412,6 @@ export function SettingsPanel({
                   setScreenDisplay((current) => ({
                     ...current,
                     showTime: event.target.checked,
-                  }))
-                }
-              />
-            </label>
-            <label className="switch-row">
-              <span className="switch-copy">
-                <strong>{t("显示每日警句")}</strong>
-                <small>{t("每天固定展示一条中国古籍原文及出处")}</small>
-              </span>
-              <input
-                type="checkbox"
-                checked={screenDisplay.showDailyQuote}
-                onChange={(event) =>
-                  setScreenDisplay((current) => ({
-                    ...current,
-                    showDailyQuote: event.target.checked,
                   }))
                 }
               />
@@ -1526,18 +1539,7 @@ export function SettingsPanel({
             </div>
           </div>
 
-          <div className="display-quote-preview">
-            <Quotes size={22} weight="duotone" />
-            <div>
-              <blockquote>“天行健，君子以自强不息”</blockquote>
-              <span>《周易·乾》</span>
-            </div>
-          </div>
         </section>
-      )}
-
-      {activeSection === "widgets" && (
-        <WidgetSettings value={widgets} onChange={setWidgets} />
       )}
 
       {activeSection === "health" && (
@@ -1712,6 +1714,34 @@ export function SettingsPanel({
         </div>
       )}
     </div>
+  );
+}
+
+type OverviewItem = [SettingsSectionId, string, string, string];
+
+function SettingsOverviewGroup({
+  title,
+  items,
+  onOpen,
+}: {
+  title: string;
+  items: OverviewItem[];
+  onOpen(section: SettingsSectionId): void;
+}) {
+  return (
+    <section className="settings-overview-group">
+      <h3>{title}</h3>
+      <div className="settings-overview-grid">
+        {items.map(([section, code, label, description]) => (
+          <button type="button" key={section} aria-label={`打开 ${label}`} onClick={() => onOpen(section)}>
+            <small>{code}</small>
+            <strong>{label}</strong>
+            <span>{description}</span>
+            <CaretRight size={16} aria-hidden="true" />
+          </button>
+        ))}
+      </div>
+    </section>
   );
 }
 

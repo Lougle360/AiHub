@@ -15,7 +15,7 @@ type TranslationValues = Record<string, string | number>;
 
 const EN_MESSAGES = {
   "设置": "Settings",
-  "SmartAINewTab 设置": "SmartAINewTab Settings",
+  "Ai Hub 设置": "Ai Hub Settings",
   "设置分类": "Settings categories",
   "AI 与模型": "AI & Models",
   "AI 标签任务": "AI Tagging",
@@ -30,18 +30,22 @@ const EN_MESSAGES = {
     "Choose an AI provider, model, and locally stored BYOK key.",
   "批量处理未标注网页，查看整体进度与每个书签的完整结果。":
     "Process untagged pages in batches and review progress and results.",
+  "使用现有 AI 标签检查书签，并在确认后整理分类与分组。":
+    "Review bookmarks with existing AI tags, then organize categories and groups after confirmation.",
   "在本地识别重复候选，并通过可恢复后台任务检测死链、跳转和访问异常。":
     "Find duplicates locally and check dead links, redirects, and access errors with resumable jobs.",
   "安全导出布局、分组与标签，或从已有备份恢复。":
     "Safely export layouts, groups, and tags, or restore an existing backup.",
-  "连接 Google 账户，并通过 SmartAINewTab 云端保存端到端加密备份。":
-    "Connect a Google account and store end-to-end encrypted backups in SmartAINewTab Cloud.",
+  "连接 Google 账户，并通过 Ai Hub 云端保存端到端加密备份。":
+    "Connect a Google account and store end-to-end encrypted backups in Ai Hub Cloud.",
   "选择、上传并轮播新标签页背景，实时预览最终效果。":
     "Choose, upload, and rotate new-tab backgrounds with a live preview.",
   "从 13 种预设中选择 2–8 个，并配置首屏顺序与数据偏好。":
     "Choose 2–8 of 13 widgets and configure their order and data preferences.",
   "控制首页时间与每日古籍警句，并选择时间的排版样式。":
     "Control the home clock and daily quote, and choose a clock style.",
+  "控制首页时间与日期，并选择时间的排版样式。":
+    "Control the home clock and date, and choose a clock style.",
   "调整界面语言、本地搜索与网址打开方式。":
     "Adjust the interface language, local search, and link behavior.",
   "界面语言": "Interface language",
@@ -137,6 +141,7 @@ const EN_MESSAGES = {
   "检查并整理": "Review and organize",
   "新书签自动打标签": "Automatically tag new bookmarks",
   "AI 自动整理分类与分组": "Let AI organize categories and groups",
+  "AI整理": "AI organization",
   "恢复 AI 整理前布局": "Restore the pre-AI layout",
   "已完成网页": "Completed pages",
   "AI 标签总体完成进度": "Overall AI tagging progress",
@@ -163,7 +168,7 @@ const EN_MESSAGES = {
   "背景实时预览": "Live background preview",
   "暂无可用背景": "No backgrounds available",
   "搜索 Google 或输入网址": "Search Google or enter a URL",
-  "SmartAINewTab 背景": "SmartAINewTab background",
+  "Ai Hub 背景": "Ai Hub background",
   "当前使用": "In use",
   "背景来源": "Background source",
   "精选": "Featured",
@@ -194,7 +199,7 @@ const EN_MESSAGES = {
   "模糊 {value}px": "Blur {value}px",
   "我的本地背景": "My local backgrounds",
   "Cloudflare 精选图库": "Cloudflare featured gallery",
-  "SmartAINewTab 内置背景": "SmartAINewTab built-in backgrounds",
+  "Ai Hub 内置背景": "Ai Hub built-in backgrounds",
   "首页小部件": "Home widgets",
   "小部件只出现在大分类之前的第一屏，并按数量自动切换尺寸":
     "Widgets appear on the first screen before categories and resize automatically.",
@@ -355,11 +360,15 @@ const EN_MESSAGES = {
   "搜索网页或全部书签": "Search the web or all bookmarks",
   "搜索全部书签，例如：找一下做域名分析的网站":
     "Search all bookmarks, e.g. find domain analysis tools",
+  "AI 搜索本地收藏网址，例如：找一下做域名分析的网站":
+    "AI search local bookmarks, e.g. find domain analysis tools",
   "用自然语言描述要整理的书签，Enter 后先生成执行计划":
     "Describe how to organize bookmarks; press Enter to preview a plan",
   "输入自然语言命令": "Enter a natural-language command",
   "搜索网页": "Search the web",
+  "搜索": "Search",
   "搜索全部书签": "Search all bookmarks",
+  "AI 搜索本地网址": "AI search local URLs",
   "搜索模式": "Search mode",
   "AI 命令": "AI Command",
   "首页内容滚动区域": "Home content",

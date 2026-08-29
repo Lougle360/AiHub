@@ -1,6 +1,6 @@
 # Suggested reviewer notes
 
-SmartAINewTab replaces Chrome's new tab page with a local-first workspace for the user's own Chrome
+Ai Hub replaces Chrome's new tab page with a local-first workspace for the user's own Chrome
 bookmarks.
 
 ## Test without an account or API key

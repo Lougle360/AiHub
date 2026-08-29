@@ -65,15 +65,13 @@ const runtime: AppRuntime = {
   openUrl: vi.fn(async () => undefined),
   faviconUrl: vi.fn(() => undefined),
   requestHostPermissions: vi.fn(async () => true),
-  notifyBackground: vi.fn(async () => undefined),
+    notifyBackground: vi.fn(async () => undefined),
+    searchHistory: vi.fn(async () => []),
+    loadUsageStats: vi.fn(async () => []),
 };
 
 const CATEGORY_TEST_SETTINGS = {
   ...DEFAULT_SETTINGS,
-  widgets: {
-    ...DEFAULT_SETTINGS.widgets,
-    enabled: false,
-  },
 };
 
 describe("App cross-category content", () => {
@@ -104,7 +102,21 @@ describe("App cross-category content", () => {
     vi.unstubAllGlobals();
   });
 
-  it("renders only the active category and crosses categories at a scroll boundary", async () => {
+  it("opens on 首页 by default and keeps homepage setup out of the primary rail", async () => {
+    render(createElement(App, { runtime }));
+
+    const homeButton = await screen.findByRole("button", { name: "首页" });
+    expect(homeButton).toHaveAttribute("aria-current", "page");
+    expect(screen.queryByRole("group", { name: "收藏网址二级分类" })).not.toBeInTheDocument();
+    expect(document.querySelector(".workspace-frame")).not.toHaveClass("has-category-panel");
+
+    expect(screen.queryByRole("button", { name: "设为首页" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "收藏网址" }));
+    expect(await screen.findByRole("group", { name: "收藏网址二级分类" })).toBeInTheDocument();
+  });
+
+  it("shows only the selected category and switches it from the fixed sidebar", async () => {
     const workspace = buildWorkspaceFromBookmarks(bookmarks);
     const tools = createCategory(
       "工具",
@@ -122,20 +134,32 @@ describe("App cross-category content", () => {
     workspace.activeCategoryId = workspace.categories[0]!.id;
     await saveWorkspace(workspace);
 
-    const { container } = render(createElement(App, { runtime }));
+    const { container } = render(createElement(App, { runtime, initialHomeView: "category" }));
     await waitFor(() =>
       expect(container.querySelectorAll("[data-category-section]")).toHaveLength(
         1,
       ),
     );
-    expect(
-      screen.queryByRole("button", { name: "搜索" }),
-    ).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "搜索" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "收藏网址" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "历史记录" })).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "拖拽分组" }),
     ).not.toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "我最常访问" })).toBeInTheDocument();
     expect(screen.getByLabelText("未分类书签与分组")).toBeInTheDocument();
     expect(screen.queryByLabelText("工具书签与分组")).not.toBeInTheDocument();
+    expect(container.querySelector(".app-shell.directory-shell")).toBeInTheDocument();
+    expect(container.querySelector(".background-photo img")).toHaveAttribute(
+      "src",
+      "/assets/misty-mountains.png",
+    );
+    const firstBookmark = screen.getByRole("button", { name: "One" });
+    expect(within(firstBookmark).getByText("one.example.com")).toBeInTheDocument();
+    const workspaceFrame = container.querySelector(".workspace-frame")!;
+    expect(workspaceFrame).toHaveClass("has-category-panel");
+    expect(container.querySelector(".bookmark-primary-rail")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /展开书签栏目|收起书签栏目/ })).not.toBeInTheDocument();
     const viewport = container.querySelector<HTMLElement>(
       ".workspace-scroll-region",
     )!;
@@ -145,30 +169,19 @@ describe("App cross-category content", () => {
     )!;
     expect(viewport).toContainElement(initialSection);
     expect(viewport).not.toContainElement(searchBar);
-    vi.spyOn(viewport, "getBoundingClientRect").mockReturnValue(bounds(0, 900));
-    vi.spyOn(initialSection, "getBoundingClientRect").mockReturnValue(
-      bounds(-700, 899),
-    );
     const initialRailButton = container.querySelector<HTMLButtonElement>(
-      `[data-rail-category-id="${workspace.categories[0]!.id}"]`,
+      `[data-sidebar-category-id="${workspace.categories[0]!.id}"]`,
     )!;
     const targetRailButton = container.querySelector<HTMLButtonElement>(
-      `[data-rail-category-id="${tools.id}"]`,
+      `[data-sidebar-category-id="${tools.id}"]`,
     )!;
     expect(initialRailButton).toHaveAttribute("aria-current", "true");
-    expect(initialRailButton.querySelector("span")).toBeNull();
-    expect(targetRailButton.querySelector("span")).toBeNull();
+    expect(initialRailButton).toHaveTextContent("其它分类");
+    expect(targetRailButton).toHaveTextContent("工具");
 
     const scrollIntoView = vi.mocked(HTMLElement.prototype.scrollIntoView);
     scrollIntoView.mockClear();
-    const now = vi.spyOn(Date, "now").mockReturnValue(1_000);
-    fireEvent.wheel(viewport, { deltaY: 120 });
-    expect(initialRailButton).toHaveAttribute("aria-current", "true");
-    now.mockReturnValue(1_050);
-    fireEvent.wheel(viewport, { deltaY: 80 });
-    expect(initialRailButton).toHaveAttribute("aria-current", "true");
-    now.mockReturnValue(1_250);
-    fireEvent.wheel(viewport, { deltaY: 120 });
+    fireEvent.click(targetRailButton);
 
     await waitFor(() => {
       expect(targetRailButton).toHaveAttribute("aria-current", "true");
@@ -183,25 +196,10 @@ describe("App cross-category content", () => {
     expect(screen.getByLabelText("工具书签与分组")).toBeInTheDocument();
     await waitFor(() =>
       expect(scrollIntoView).toHaveBeenCalledWith({
-        behavior: "auto",
+        behavior: "smooth",
         block: "start",
       }),
     );
-
-    vi.spyOn(targetRailButton, "getBoundingClientRect").mockReturnValue(
-      bounds(100, 144, 800, 842),
-    );
-    fireEvent.mouseEnter(targetRailButton);
-    const tooltip = container.querySelector<HTMLElement>(
-      ".rail-category-tooltip",
-    );
-    expect(tooltip).toHaveTextContent("工具");
-    expect(tooltip).toHaveStyle({
-      top: "122px",
-      right: `${window.innerWidth - 800 + 10}px`,
-    });
-    fireEvent.mouseLeave(targetRailButton);
-    expect(container.querySelector(".rail-category-tooltip")).toBeNull();
 
     const groupCard = screen.getByLabelText("常用工具分组");
 
@@ -283,7 +281,7 @@ describe("App cross-category content", () => {
     expect(within(editor).getByDisplayValue("工具")).toBeInTheDocument();
   });
 
-  it("marks the category rail for right-edge reveal when it is not pinned", async () => {
+  it("replaces the right category rail with the left bookmark sidebar", async () => {
     await saveSettings({
       ...CATEGORY_TEST_SETTINGS,
       screenDisplay: {
@@ -292,55 +290,41 @@ describe("App cross-category content", () => {
       },
     });
 
-    const { container } = render(createElement(App, { runtime }));
+    const { container } = render(createElement(App, { runtime, initialHomeView: "category" }));
     await screen.findByLabelText("未分类书签与分组");
 
-    expect(container.querySelector(".category-rail-reveal")).toHaveClass(
-      "auto-hide",
-    );
+    expect(container.querySelector(".category-rail-reveal")).not.toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "书签与功能导航" })).toBeInTheDocument();
   });
 
-  it("treats widgets as a separate first screen and hides them in category view", async () => {
-    await saveSettings({
-      ...DEFAULT_SETTINGS,
-      widgets: {
-        ...DEFAULT_SETTINGS.widgets,
-        enabled: true,
-        activeIds: ["bookmark-stats", "recent-bookmarks"],
-      },
-    });
-    const workspace = buildWorkspaceFromBookmarks(bookmarks);
-    await saveWorkspace(workspace);
+  it("uses 收藏网址 for bookmark search and 历史记录 for the history page", async () => {
+    render(createElement(App, { runtime, initialHomeView: "category" }));
 
+    const collectionButton = await screen.findByRole("button", { name: "收藏网址" });
+    const historyButton = screen.getByRole("button", { name: "历史记录" });
+    expect(collectionButton).toHaveClass("active");
+
+    fireEvent.click(historyButton);
+    expect(await screen.findByRole("region", { name: "浏览记录" })).toBeInTheDocument();
+    expect(historyButton).toHaveClass("active");
+
+    fireEvent.click(collectionButton);
+    expect(await screen.findByRole("heading", { name: "收藏网址", level: 1 })).toBeInTheDocument();
+    expect(screen.getByRole("searchbox", { name: "搜索收藏网址" })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "网址筛选" })).toBeInTheDocument();
+  });
+
+  it("opens former core features from the settings center secondary navigation", async () => {
     const { container } = render(createElement(App, { runtime }));
-    const dashboard = await screen.findByLabelText("首屏小部件");
-    const widgetButton = screen.getByRole("button", { name: "小部件中心" });
-    const categoryButton = container.querySelector<HTMLButtonElement>(
-      `[data-rail-category-id="${workspace.categories[0]!.id}"]`,
-    )!;
-    const viewport = container.querySelector<HTMLElement>(
-      ".workspace-scroll-region",
-    )!;
+    await screen.findByRole("navigation", { name: "书签与功能导航" });
 
-    expect(widgetButton).toHaveAttribute("aria-current", "true");
-    expect(categoryButton).not.toHaveAttribute("aria-current");
-    expect(container.querySelector("[data-category-section]")).toBeNull();
-    expect(widgetButton.nextElementSibling).toHaveClass("rail-widget-divider");
+    fireEvent.click(screen.getByRole("button", { name: "设置" }));
+    const settingsTabs = await screen.findByRole("tablist", { name: "设置页面" });
+    fireEvent.click(within(settingsTabs).getByRole("tab", { name: "书签体检" }));
 
-    fireEvent.click(categoryButton);
-    await screen.findByLabelText("未分类书签与分组");
-    expect(dashboard).not.toBeInTheDocument();
-    expect(categoryButton).toHaveAttribute("aria-current", "true");
-    expect(container.querySelector(".widget-dashboard")).toBeNull();
-
-    fireEvent.click(widgetButton);
-    await screen.findByLabelText("首屏小部件");
-    expect(container.querySelector("[data-category-section]")).toBeNull();
-
-    fireEvent.wheel(viewport, { deltaY: 120 });
-    await screen.findByLabelText("未分类书签与分组");
-    expect(container.querySelector(".widget-dashboard")).toBeNull();
-    expect(categoryButton).toHaveAttribute("aria-current", "true");
+    expect(await screen.findByRole("heading", { name: "书签体检", level: 2 })).toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Ai Hub 设置" })).not.toBeInTheDocument();
+    expect(container.querySelector(".workspace-scroll-region .settings-content.embedded")).toBeInTheDocument();
   });
 
   it("renders groups and loose bookmarks in one mixed draggable order", async () => {
@@ -357,7 +341,7 @@ describe("App cross-category content", () => {
     category.rootOrder = [group.id, "bookmark-one"];
     await saveWorkspace(workspace);
 
-    const { container } = render(createElement(App, { runtime }));
+    const { container } = render(createElement(App, { runtime, initialHomeView: "category" }));
     await screen.findByLabelText("常用分组");
     const items = Array.from(
       container.querySelectorAll(
@@ -399,15 +383,15 @@ describe("App cross-category content", () => {
       }),
     ]);
 
-    const { container } = render(createElement(App, { runtime }));
+    const { container } = render(createElement(App, { runtime, initialHomeView: "category" }));
 
     await screen.findByLabelText("工具书签与分组");
     expect(screen.queryByLabelText("未分类书签与分组")).not.toBeInTheDocument();
     expect(
-      container.querySelector(`[data-rail-category-id="${uncategorizedId}"]`),
+      container.querySelector(`[data-sidebar-category-id="${uncategorizedId}"]`),
     ).toBeNull();
     expect(
-      container.querySelector(`[data-rail-category-id="${tools.id}"]`),
+      container.querySelector(`[data-sidebar-category-id="${tools.id}"]`),
     ).toHaveAttribute("aria-current", "true");
   });
 
@@ -443,10 +427,6 @@ describe("App cross-category content", () => {
           endpoint: "https://provider.example.com/v1",
           model: "test-model",
           apiKey: "test-only-key",
-        },
-        widgets: {
-          ...DEFAULT_SETTINGS.widgets,
-          enabled: false,
         },
       }),
     ]);
@@ -490,9 +470,9 @@ describe("App cross-category content", () => {
       }),
     );
 
-    const { container } = render(createElement(App, { runtime: searchRuntime }));
-    fireEvent.click(await screen.findByRole("button", { name: "Bookmarks" }));
-    const input = screen.getByRole("textbox", { name: "搜索全部书签" });
+    const { container } = render(createElement(App, { runtime: searchRuntime, initialHomeView: "category" }));
+    fireEvent.click(await screen.findByRole("button", { name: "收藏网址" }));
+    const input = screen.getByRole("textbox", { name: "AI 搜索本地网址" });
     fireEvent.change(input, { target: { value: "SEO" } });
     fireEvent.submit(input.closest("form")!);
 
@@ -533,7 +513,7 @@ describe("App cross-category content", () => {
       }),
     ]);
 
-    render(createElement(App, { runtime }));
+    render(createElement(App, { runtime, initialHomeView: "category" }));
     const bookmark = await screen.findByRole("button", { name: "One" });
 
     fireEvent.click(bookmark);
@@ -576,7 +556,7 @@ describe("App cross-category content", () => {
       }),
     ]);
 
-    render(createElement(App, { runtime }));
+    render(createElement(App, { runtime, initialHomeView: "category" }));
     const groupCard = await screen.findByLabelText("常用分组");
     fireEvent.click(within(groupCard).getByRole("button", { name: "常用" }));
     const dialog = await screen.findByRole("dialog", { name: "常用" });
@@ -588,48 +568,4 @@ describe("App cross-category content", () => {
     );
   });
 
-  it("applies the new-tab preference to recent bookmark widgets", async () => {
-    const workspace = buildWorkspaceFromBookmarks(bookmarks);
-    await Promise.all([
-      saveWorkspace(workspace),
-      saveSettings({
-        ...DEFAULT_SETTINGS,
-        openInNewTab: false,
-        widgets: {
-          ...DEFAULT_SETTINGS.widgets,
-          activeIds: ["recent-bookmarks", "bookmark-stats"],
-        },
-      }),
-    ]);
-
-    render(createElement(App, { runtime }));
-    const dashboard = await screen.findByLabelText("首屏小部件");
-    fireEvent.click(
-      within(dashboard).getByRole("button", { name: /One/ }),
-    );
-
-    expect(runtime.openUrl).toHaveBeenLastCalledWith(
-      "https://one.example.com",
-      false,
-    );
-  });
 });
-
-function bounds(
-  top: number,
-  bottom: number,
-  left = 0,
-  right = 900,
-): DOMRect {
-  return {
-    top,
-    bottom,
-    left,
-    right,
-    width: right - left,
-    height: bottom - top,
-    x: left,
-    y: top,
-    toJSON: () => ({}),
-  };
-}

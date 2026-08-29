@@ -5,8 +5,10 @@ import type {
   BookmarkHealthRecord,
   BookmarkRecoverySnapshot,
   BookmarkRecord,
+  UsageStat,
 } from "@/domain/types";
 import { migrateLegacyBookmarkHealthRecord } from "@/domain/bookmarkHealth";
+import { usageDateKey, usageWindowStartKey } from "@/domain/usage";
 
 export interface BookmarkMetadata {
   bookmarkId: string;
@@ -31,17 +33,19 @@ export interface StoredBackgroundAsset {
   cloudSyncedAt?: number;
 }
 
-class SmartAINewTabDatabase extends Dexie {
+class AiHubDatabase extends Dexie {
   metadata!: EntityTable<BookmarkMetadata, "bookmarkId">;
   jobs!: EntityTable<AiJob, "id">;
   backgrounds!: EntityTable<StoredBackgroundAsset, "id">;
   health!: EntityTable<BookmarkHealthRecord, "bookmarkId">;
   healthJobs!: EntityTable<BookmarkHealthJob, "id">;
   healthRecovery!: EntityTable<BookmarkRecoverySnapshot, "id">;
+  usage!: EntityTable<UsageStat, "urlKey">;
 
   constructor() {
     // Keep the legacy database name so existing users retain local AI metadata after the product rename.
-    super("smart-new-tab");
+    const testWorkerId = typeof process !== "undefined" ? process.env.VITEST_POOL_ID : undefined;
+    super(testWorkerId ? `smart-new-tab-test-${testWorkerId}` : "smart-new-tab");
     this.version(1).stores({
       metadata: "bookmarkId,updatedAt",
       jobs: "id,status,updatedAt",
@@ -100,10 +104,46 @@ class SmartAINewTabDatabase extends Dexie {
             Object.assign(record, migrateLegacyBookmarkHealthRecord(record));
           }),
       );
+    this.version(7).stores({
+      metadata: "bookmarkId,updatedAt",
+      jobs: "id,status,updatedAt",
+      backgrounds: "id,createdAt,updatedAt,cloudSyncedAt",
+      health: "bookmarkId,status,checkedAt,nextCheckAt",
+      healthJobs: "id,status,createdAt,updatedAt",
+      healthRecovery: "id,action,createdAt",
+      usage: "&urlKey,lastActiveAt,updatedAt",
+    });
   }
 }
 
-export const database = new SmartAINewTabDatabase();
+export const database = new AiHubDatabase();
+
+export async function listUsageStats(): Promise<UsageStat[]> {
+  return database.usage.toArray();
+}
+
+export async function addUsageSample(sample: UsageStat): Promise<void> {
+  await database.transaction("rw", database.usage, async () => {
+    const existing = await database.usage.get(sample.urlKey);
+    const dailyActiveMs = { ...(existing?.dailyActiveMs ?? {}) };
+    const sampleBuckets = sample.dailyActiveMs ?? {
+      [usageDateKey(sample.lastActiveAt)]: sample.activeMs,
+    };
+    for (const [dateKey, activeMs] of Object.entries(sampleBuckets)) {
+      dailyActiveMs[dateKey] = (dailyActiveMs[dateKey] ?? 0) + activeMs;
+    }
+    const oldestRetainedKey = usageWindowStartKey(sample.lastActiveAt, 45);
+    for (const dateKey of Object.keys(dailyActiveMs)) {
+      if (dateKey < oldestRetainedKey) delete dailyActiveMs[dateKey];
+    }
+    await database.usage.put({
+      ...sample,
+      activeMs: (existing?.activeMs ?? 0) + sample.activeMs,
+      dailyActiveMs,
+      title: sample.title || existing?.title || sample.url,
+    });
+  });
+}
 
 export async function enrichWithMetadata(
   bookmarks: BookmarkRecord[],

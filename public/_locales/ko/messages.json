@@ -1,8 +1,8 @@
 {
   "appName": {
-    "message": "SmartAINewTab"
+    "message": "Ai Hub"
   },
   "appDescription": {
-    "message": "몰입형 검색과 선택적 AI 정리를 지원하는 Chrome 새 탭."
+    "message": "북마크, 방문 기록, 프로젝트와 AI 기능을 한곳에서 관리하는 개인 AI 워크스페이스입니다."
   }
 }

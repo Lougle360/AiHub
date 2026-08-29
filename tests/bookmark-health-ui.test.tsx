@@ -117,7 +117,7 @@ describe("bookmark health settings", () => {
       />,
     );
 
-    fireEvent.click(await screen.findByRole("tab", { name: /^疑似死链/ }));
+    fireEvent.click(await screen.findByRole("tab", { name: /^疑似死链1$/ }));
     expect(screen.getByText("疑似死链 · 404")).toBeInTheDocument();
     expect(screen.queryByText("需要登录或受限 · 403")).not.toBeInTheDocument();
 
@@ -511,6 +511,8 @@ describe("bookmark health settings", () => {
       />,
     );
 
+    await screen.findByRole("tab", { name: /^疑似死链1$/ });
+
     for (const [, tabLabel] of cases) {
       fireEvent.click(await screen.findByRole("tab", { name: new RegExp(`^${tabLabel}`) }));
       expect(screen.getByRole("button", { name: "打开验证" })).toBeInTheDocument();
@@ -550,7 +552,7 @@ describe("bookmark health settings", () => {
       />,
     );
 
-    fireEvent.click(await screen.findByRole("tab", { name: /^访问受限/ }));
+    fireEvent.click(await screen.findByRole("tab", { name: /^访问受限1$/ }));
     fireEvent.click(screen.getByRole("button", { name: "带 Cookie 复检全部" }));
     const dialog = screen.getByRole("alertdialog", {
       name: "确认书签体检操作",
@@ -669,7 +671,7 @@ describe("bookmark health settings", () => {
       />,
     );
 
-    fireEvent.click(await screen.findByRole("tab", { name: /^跳转/ }));
+    fireEvent.click(await screen.findByRole("tab", { name: /^跳转[1-9]\d*$/ }));
     expect(screen.getAllByText("跳转到登录页")).toHaveLength(2);
     expect(screen.getByText("安全永久跳转")).toBeInTheDocument();
     expect(screen.getByText("临时跳转")).toBeInTheDocument();

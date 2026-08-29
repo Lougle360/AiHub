@@ -37,7 +37,7 @@ ImageGen 生成的新素材，原文件移入项目外私有归档。生成提�
 
 ## 当前公开里程碑与仍需发布者决定
 
-公开仓库 `zuogl/SmartAINewTab` 与官网 `https://smartainewtab.online` 已上线，Chrome Web
+公开仓库 `zuogl/Ai Hub` 与官网 `https://smartainewtab.online` 已上线，Chrome Web
 Store 版本已提交审核。提交不代表审核通过或公开可安装，实时状态仍以商店后台和公开详情页为准。
 
 1. 是否启用并验证 GitHub Private vulnerability reporting 等真实可用的私密安全报告渠道。

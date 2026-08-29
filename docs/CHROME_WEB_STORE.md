@@ -13,7 +13,7 @@
 
 ## 基本信息
 
-- 名称：`SmartAINewTab`
+- 名称：`Ai Hub`
 - 语言：简体中文、繁體中文、日本語、한국어、English（扩展内可跟随浏览器或手动选择）
 - 类别：生产力工具
 - 单一用途：`把 Chrome 新标签页变成一个本地优先的书签搜索、整理、维护和加密备份工作台。`
@@ -21,7 +21,7 @@
 
 ## 详细说明
 
-SmartAINewTab 将 Chrome 新标签页变成书签工作台。它以 Chrome 原生书签为事实来源，
+Ai Hub 将 Chrome 新标签页变成书签工作台。它以 Chrome 原生书签为事实来源，
 在扩展自己的空间保存分类、分组、排序和标签，因此日常拖拽不会改乱原生目录。
 
 核心能力包括：
@@ -98,8 +98,8 @@ Limited Use 声明：
 生产上传 ZIP 必须把 `manifest.json` 放在压缩包根目录，只使用 `package.json` 中的三段
 正式版本，不得包含本地开发或生产 ID 验收使用的固定 `key`、第四段开发构建号或开发
 `version_name`。使用 `npm run cws:package` 生成并核验，不要直接上传
-`release/SmartAINewTab-local-extension` 或
-`release/SmartAINewTab-production-id-qa-extension`。
+`release/AiHub-local-extension` 或
+`release/AiHub-production-id-qa-extension`。
 
 日常开发包与生产 ID 验收包必须保持两个独立入口。生产 ID 验收包只允许在独立 Chrome
 Profile 中使用，并必须由 Dashboard 的公开公钥计算验证 ID

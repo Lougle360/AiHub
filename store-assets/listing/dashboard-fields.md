@@ -6,7 +6,7 @@ Developer Dashboard before describing the extension as published.
 
 ## Store listing
 
-- Product name: `SmartAINewTab`
+- Product name: `Ai Hub`
 - Primary locale: `zh_CN`
 - Additional locales: `en`, `zh_TW`, `ja`, `ko`
 - Category: `Productivity`

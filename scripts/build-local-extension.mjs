@@ -22,12 +22,17 @@ const productionPublicKeyPath = path.join(
 );
 const outputDirectory = path.join(projectRoot, ".output", "chrome-mv3");
 const releaseRoot = path.join(projectRoot, "release");
-const identity = parseIdentity(process.argv.slice(2));
+const arguments_ = process.argv.slice(2);
+if (arguments_.length === 1 && arguments_[0] === "--print-target") {
+  console.log("AiHub-local-extension");
+  process.exit(0);
+}
+const identity = parseIdentity(arguments_);
 const identityConfig = await resolveIdentityConfig(identity);
 const targetName =
   identity === "production"
-    ? "SmartAINewTab-production-id-qa-extension"
-    : "SmartAINewTab-local-extension";
+    ? "AiHub-production-id-qa-extension"
+    : "AiHub-local-extension";
 const targetDirectory = path.join(releaseRoot, targetName);
 const transactionId = `${Date.now()}-${process.pid}`;
 const nextDirectory = path.join(
@@ -103,26 +108,49 @@ try {
 
   await rm(previousDirectory, { recursive: true, force: true });
   if (await exists(targetDirectory)) {
-    await rename(targetDirectory, previousDirectory);
-    previousReleaseMoved = true;
+    try {
+      await rename(targetDirectory, previousDirectory);
+      previousReleaseMoved = true;
+    } catch (error) {
+      if (identity !== "development" || !isWindowsDirectoryInUseError(error)) {
+        throw error;
+      }
+      // Chrome may keep a handle on an unpacked extension directory on Windows.
+      // Copying a hash-named WXT build in place is safe: manifest/newtab are
+      // replaced and only point at the newly generated assets. Older hashed
+      // assets are inert and can be removed by a later atomic release.
+      await cp(nextDirectory, targetDirectory, { recursive: true, force: true });
+      await verifyBuiltExtension(
+        targetDirectory,
+        nextVersion,
+        nextVersionName,
+        identityConfig.expectedExtensionId,
+      );
+      await rm(nextDirectory, { recursive: true, force: true });
+      releaseUpdated = true;
+      console.warn(
+        "Chrome is using the unpacked extension directory; updated the verified local build in place.",
+      );
+    }
   }
 
-  try {
-    await rename(nextDirectory, targetDirectory);
-    releaseUpdated = true;
-  } catch (error) {
-    if (previousReleaseMoved && !(await exists(targetDirectory))) {
-      await rename(previousDirectory, targetDirectory);
-      previousReleaseMoved = false;
+  if (!releaseUpdated) {
+    try {
+      await rename(nextDirectory, targetDirectory);
+      releaseUpdated = true;
+    } catch (error) {
+      if (previousReleaseMoved && !(await exists(targetDirectory))) {
+        await rename(previousDirectory, targetDirectory);
+        previousReleaseMoved = false;
+      }
+      throw error;
     }
-    throw error;
   }
 
   if (previousReleaseMoved) {
     await rm(previousDirectory, { recursive: true, force: true });
     previousReleaseMoved = false;
   }
-
   console.log(
     `${identityConfig.label} released: production ${productionVersion}; local ${nextVersionName}`,
   );
@@ -151,6 +179,13 @@ function parseIdentity(args) {
   throw new Error(
     `Unsupported arguments: ${args.join(" ")}. Expected no arguments or --identity=production`,
   );
+}
+
+function isWindowsDirectoryInUseError(error) {
+  return process.platform === "win32"
+    && error instanceof Error
+    && "code" in error
+    && (error.code === "EPERM" || error.code === "EACCES");
 }
 
 async function resolveIdentityConfig(selectedIdentity) {

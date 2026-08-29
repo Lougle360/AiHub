@@ -1,5 +1,5 @@
 import type { BookmarkRecord, WorkspaceLayout } from "./types";
-import { buildWorkspaceFromBookmarks, createGroup } from "./layout";
+import { buildWorkspaceFromBookmarks, createCategory } from "./layout";
 
 export const PREVIEW_BOOKMARKS: BookmarkRecord[] = [
   bookmark("preview-google", "Google", "https://www.google.com", ["搜索", "效率"]),
@@ -52,33 +52,45 @@ function bookmark(
 
 export function createPreviewWorkspace(): WorkspaceLayout {
   const workspace = buildWorkspaceFromBookmarks(PREVIEW_BOOKMARKS);
-  const category = workspace.categories[0]!;
-  category.bookmarkIds = [
-    "preview-google",
-    "preview-youtube",
-    "preview-gmail",
+  const categoryDefinitions = [
+    {
+      title: "日常办公",
+      bookmarkIds: [
+        "preview-google",
+        "preview-gmail",
+        "preview-drive",
+        "preview-notion",
+        "preview-slack",
+        "preview-readwise",
+      ],
+    },
+    { title: "图片设计", bookmarkIds: ["preview-figma"] },
+    { title: "视频制作", bookmarkIds: ["preview-youtube"] },
+    {
+      title: "商业经营",
+      bookmarkIds: ["preview-semrush", "preview-ahrefs"],
+    },
+    { title: "金融炒股", bookmarkIds: ["preview-x"] },
+    {
+      title: "AI应用",
+      bookmarkIds: [
+        "preview-chatgpt",
+        "preview-github",
+        "preview-mdn",
+        "preview-coursera",
+      ],
+    },
   ];
-  const collaboration = createGroup("工作协作");
-  collaboration.bookmarkIds = [
-    "preview-drive",
-    "preview-notion",
-    "preview-slack",
-  ];
-  const creation = createGroup("开发与设计");
-  creation.bookmarkIds = [
-    "preview-github",
-    "preview-figma",
-    "preview-chatgpt",
-    "preview-mdn",
-  ];
-  const research = createGroup("研究与学习");
-  research.bookmarkIds = [
-    "preview-x",
-    "preview-semrush",
-    "preview-ahrefs",
-    "preview-coursera",
-    "preview-readwise",
-  ];
-  category.groups = [collaboration, creation, research];
+
+  workspace.categories = categoryDefinitions.map(({ title, bookmarkIds }) => {
+    const category = createCategory(
+      title,
+      workspace.categories.map((item) => item.icon),
+    );
+    category.bookmarkIds = bookmarkIds;
+    category.rootOrder = [...bookmarkIds];
+    return category;
+  });
+  workspace.activeCategoryId = workspace.categories[0]!.id;
   return workspace;
 }

@@ -1,0 +1,275 @@
+/* 用户确认的“秩序型工作台 × 个人网址导航”正式视觉层。 */
+:root {
+  --approved-rail: #173128;
+  --approved-rail-soft: #29483e;
+  --approved-paper: #f4f4ef;
+  --approved-content: #f9faf7;
+  --approved-panel: #fffefa;
+  --approved-line: #d8ddd9;
+  --approved-line-strong: #bcc6c0;
+  --approved-ink: #17231f;
+  --approved-muted: #6f7974;
+  --approved-accent: #c6533a;
+}
+
+body, #root { background: var(--approved-paper); }
+.directory-shell { color:var(--approved-ink); background:var(--approved-paper); font-family:"MiSans","HarmonyOS Sans SC","Microsoft YaHei UI","PingFang SC",sans-serif; }
+.directory-shell::before { background:rgba(243,241,235,.975)!important; }
+.directory-shell .background-layers { opacity:.025; filter:grayscale(1) sepia(.2); }
+.directory-shell button,.directory-shell input,.directory-shell select { font-family:inherit; }
+
+/* 一级栏目：从图标窄栏恢复为可读的稳定产品导航。 */
+.directory-shell .bookmark-sidebar,
+.directory-shell .bookmark-sidebar.open,
+.directory-shell .bookmark-sidebar.collapsed { top:0; left:0; width:192px; height:100dvh; overflow:visible; border:0; box-shadow:none; }
+.directory-shell .bookmark-primary-rail { width:192px; height:100%; padding:0 16px 18px; color:#edf3ef; background:var(--approved-rail); }
+.directory-shell .bookmark-sidebar-brand { display:flex; min-height:82px; grid-template-columns:none; justify-content:flex-start; gap:11px; padding:0 8px; border-bottom:1px solid rgba(255,255,255,.11); }
+.directory-shell .bookmark-sidebar-logo { display:grid; width:34px; height:34px; flex:0 0 34px; place-items:center; border-radius:50%; color:var(--approved-rail); background:#edf0e7; box-shadow:none; }
+.directory-shell .bookmark-sidebar-logo img { width:24px; height:24px; object-fit:contain; }
+.directory-shell .bookmark-sidebar-brand-copy { display:flex; min-width:0; flex-direction:column; gap:2px; color:#fff; }
+.directory-shell .bookmark-sidebar-brand-copy strong { font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",serif; font-size:17px; letter-spacing:.01em; }
+.directory-shell .bookmark-sidebar-brand-copy small { color:#95aaa0; font-size:10px; }
+.directory-shell .bookmark-primary-rail nav { display:block; width:100%; min-height:0; flex:1; padding:34px 0 0; }
+.directory-shell .bookmark-sidebar-level-one { display:flex; height:100%; flex-direction:column; gap:5px; }
+.directory-shell .bookmark-primary-rail nav button { position:relative; display:grid; width:100%; min-height:46px; grid-template-columns:26px minmax(0,1fr); place-items:initial; align-items:center; gap:8px; padding:0 11px; border-radius:6px; color:#aebdb6; font-size:12px; text-align:left; }
+.directory-shell .bookmark-primary-rail nav button span { position:static; width:auto; height:auto; overflow:hidden; clip:auto; }
+.directory-shell .bookmark-primary-rail nav button:hover { color:#fff; background:rgba(255,255,255,.07); }
+.directory-shell .bookmark-primary-rail nav button.active { color:#fff; background:rgba(255,255,255,.13); box-shadow:inset 2px 0 #e9d9cd; }
+.directory-shell .bookmark-sidebar-home { order:1; }
+.directory-shell .bookmark-sidebar-collection { order:2; }
+.directory-shell .bookmark-sidebar-history { order:3; }
+.directory-shell .bookmark-sidebar-search { order:4; }
+.directory-shell .bookmark-sidebar-footer { margin-top:auto; padding-top:16px; border-top:1px solid rgba(255,255,255,.11); }
+.directory-shell .bookmark-sidebar-footer button { color:#aebdb6; }
+
+/* 收藏与历史的二、三级分类。 */
+.directory-shell .bookmark-sidebar.has-category-panel { width:624px; }
+.directory-shell .bookmark-sidebar-secondary { left:192px; width:218px; padding:26px 12px 18px; border-right:1px solid var(--approved-line-strong); border-left:0; color:#33413b; background:#eef0ec; box-shadow:none; }
+.directory-shell .bookmark-sidebar-category-row { min-height:40px; padding:0 3px; }
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select { min-height:38px; grid-template-columns:26px minmax(0,1fr) auto; gap:7px; padding:0 6px; border-radius:4px; color:#53605a; font-size:12px; }
+.directory-shell .bookmark-sidebar-category-glyph { width:24px; height:24px; border:0; color:#718078; }
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select:hover { color:var(--approved-ink); background:#f6f5f0; }
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select.active,
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-branch.active .bookmark-sidebar-category-select { color:#fff!important; background:var(--approved-rail)!important; }
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select.active .bookmark-sidebar-category-glyph,
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-branch.active .bookmark-sidebar-category-glyph { border:0; color:#dce7e1; background:transparent; box-shadow:none; }
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-toggle { width:26px; height:26px; min-height:26px; color:#7d8983; }
+.directory-shell .bookmark-sidebar-groups { margin:2px 8px 7px 22px; padding:2px 0 3px 14px; border-left:1px solid #c2c8c3; }
+.directory-shell .bookmark-sidebar-groups::before { display:none; }
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-groups button { min-height:31px; grid-template-columns:9px minmax(0,1fr) auto; padding:0 7px; color:#65716c; font-size:11px; }
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-groups button.active { color:var(--approved-rail); background:#f7f6f2; }
+.directory-shell .bookmark-sidebar-group-mark { width:5px; height:5px; border-color:#8e9993; background:transparent; }
+
+/* 页面框架与全局搜索。 */
+.directory-shell .workspace-frame,
+.directory-shell .workspace-frame.has-home-time { width:calc(100vw - 192px); min-width:0; height:100dvh; margin-left:192px; padding:0; background:rgba(243,241,235,.97); }
+.directory-shell .workspace-frame.has-category-panel { width:calc(100vw - 624px); margin-left:624px; }
+.directory-shell .home-time { display:none!important; }
+.directory-shell .search-area { flex:0 0 auto; width:100%; margin:0; padding:18px 38px 14px; border-bottom:1px solid var(--approved-line); background:rgba(243,241,235,.96); }
+.directory-shell .search-bar { width:min(1040px,100%); height:54px; margin:0 auto; padding:0 7px 0 11px; border:1px solid var(--approved-line-strong); border-radius:0; background:#fff; box-shadow:0 10px 28px rgba(23,49,40,.055); }
+.directory-shell .search-bar:focus-within { border-color:#6c8076; box-shadow:0 0 0 3px rgba(23,49,40,.08); }
+.directory-shell .local-ai-search-mark { display:grid; width:30px; height:30px; flex:0 0 30px; place-items:center; color:var(--approved-rail); background:#e8ede9; }
+.directory-shell .search-divider { background:#dfe3df; }
+.directory-shell .search-submit-button { height:40px; padding:0 18px; border:0; border-radius:3px; color:#fff; background:var(--approved-rail); }
+.directory-shell .search-submit-button:hover { background:var(--approved-rail-soft); }
+.directory-shell .local-search-suggestions { position:absolute; z-index:20; top:76px; left:50%; display:grid; width:min(1040px,calc(100% - 76px)); overflow:hidden; transform:translateX(-50%); border:1px solid var(--approved-line-strong); background:#fff; box-shadow:0 18px 38px rgba(23,49,40,.12); }
+.directory-shell .local-search-suggestions header { display:flex; min-height:35px; align-items:center; gap:7px; padding:0 13px; border-bottom:1px solid var(--approved-line); color:var(--approved-muted); background:#eef0ec; font-size:10px; }
+.directory-shell .local-search-suggestions button { display:grid; min-height:39px; grid-template-columns:28px minmax(0,1fr) 18px; align-items:center; gap:7px; padding:0 13px; border:0; border-bottom:1px solid var(--approved-line); color:var(--approved-ink); background:#fff; cursor:pointer; text-align:left; }
+.directory-shell .local-search-suggestions button:last-child { border-bottom:0; }
+.directory-shell .local-search-suggestions button:hover { color:#fff; background:var(--approved-rail); }
+.directory-shell .local-search-suggestions button small { color:var(--approved-accent); font:9px ui-monospace,monospace; }
+.directory-shell .local-search-suggestions button:hover small { color:#d9b9ae; }
+.directory-shell .local-search-suggestions button svg { color:var(--approved-muted); }
+.directory-shell .local-search-suggestions button:hover svg { color:#fff; }
+.directory-shell .workspace-scroll-region { scrollbar-width:thin; scrollbar-color:#aeb8b2 transparent; }
+.directory-shell .workspace-scroll-region::-webkit-scrollbar { width:7px; }
+.directory-shell .workspace-scroll-region::-webkit-scrollbar-thumb { background:#aeb8b2; }
+.directory-shell .directory-home { width:100%; margin:0; padding:0; }
+.directory-shell .favicon-load-status { height:34px; margin:0; padding:10px 3px 0; color:var(--approved-muted); }
+.directory-shell .favicon-load-track { background:#dfe3df; box-shadow:none; }
+.directory-shell .favicon-load-fill { background:var(--approved-rail-soft); box-shadow:none; }
+.directory-shell .favicon-load-success,.directory-shell .favicon-load-failed { color:#7a8680; }
+
+/* 首页：常用网址 + 15 类完整目录。 */
+.directory-shell .view-home .workspace-scroll-region { margin:0; padding:0 38px 64px; }
+.directory-shell .view-home .directory-home { width:min(1220px,100%); margin:0 auto; }
+.personal-directory-home { padding-top:26px; }
+.personal-directory-intro { padding:0 0 24px; border-bottom:1px solid var(--approved-line-strong); }
+.personal-directory-intro > span,.unified-search-workspace > header > span { color:var(--approved-accent); font:700 10px/1.2 ui-monospace,monospace; letter-spacing:.15em; }
+.personal-directory-intro h1,.unified-search-workspace h1 { margin:8px 0 0; font-family:"Songti SC","Noto Serif SC",serif; font-size:34px; font-weight:700; letter-spacing:-.035em; }
+.personal-directory-intro p,.unified-search-workspace header p { margin:8px 0 0; color:var(--approved-muted); font-size:12px; }
+.directory-shell .view-home .deep-usage-workspace { margin:22px 0 0; padding:20px 22px 22px; border:1px solid var(--approved-line-strong); border-radius:0; background:#e9ebe6; box-shadow:none; }
+.directory-shell .view-home .deep-usage-workspace > header { min-height:34px; padding:0; }
+.directory-shell .view-home .deep-usage-emblem { display:none; }
+.directory-shell .view-home .deep-usage-workspace h1 { font-family:"Songti SC","Noto Serif SC",serif; font-size:17px; }
+.directory-shell .view-home .deep-usage-workspace header p { font-size:10px; }
+.directory-shell .view-home .deep-usage-grid { grid-template-columns:repeat(8,minmax(82px,1fr)); gap:8px; margin-top:15px; }
+.directory-shell .view-home .deep-usage-grid > button { display:grid; min-width:0; min-height:112px; grid-template-columns:minmax(0,1fr); place-items:center; gap:5px; overflow:hidden; padding:12px 5px 9px; border:1px solid transparent; border-radius:0; background:rgba(255,255,255,.7); box-shadow:none; }
+.directory-shell .view-home .deep-usage-grid > button:hover { transform:translateY(-2px); border-color:#aeb8b2; background:#fff; box-shadow:none; }
+.directory-shell .view-home .deep-usage-grid .bookmark-icon { width:34px; height:34px; flex-basis:34px; border-radius:7px; }
+.directory-shell .view-home .deep-usage-copy { display:grid; width:100%; min-width:0; justify-items:center; align-items:start; gap:2px; overflow:hidden; }
+.directory-shell .view-home .deep-usage-copy strong { display:-webkit-box; width:100%; min-width:0; min-height:2.7em; overflow:hidden; -webkit-box-orient:vertical; -webkit-line-clamp:2; color:inherit; font-size:11px; line-height:1.35; overflow-wrap:anywhere; text-align:center; text-overflow:ellipsis; white-space:normal; }
+.directory-shell .view-home .deep-usage-copy span { display:block; width:100%; min-width:0; overflow:hidden; font-size:9px; text-align:center; text-overflow:ellipsis; white-space:nowrap; }
+.directory-shell .view-home .deep-usage-grid > button > small { padding:2px 5px; color:#75817b!important; background:transparent!important; font-size:8px; }
+.personal-directory-catalog { display:grid; grid-template-columns:190px minmax(0,1fr); gap:24px; align-items:start; margin-top:24px; }
+.personal-directory-index { position:sticky; top:18px; border:1px solid var(--approved-line-strong); background:#e7e8e2; }
+.personal-directory-index header { display:flex; height:46px; align-items:center; justify-content:space-between; padding:0 14px; color:#fff; background:var(--approved-rail); }
+.personal-directory-index header strong { font-size:13px; }.personal-directory-index header span{color:#a9bdb3;font:10px ui-monospace,monospace}
+.personal-directory-index button { display:grid; width:100%; min-height:34px; grid-template-columns:24px minmax(0,1fr) 14px; align-items:center; gap:4px; padding:0 9px; border:0; border-bottom:1px solid rgba(185,192,186,.55); color:#4f5d57; background:transparent; cursor:pointer; text-align:left; }
+.personal-directory-index button:hover { color:var(--approved-rail); background:#faf9f5; }
+.personal-directory-index button small { color:#9c8073; font:9px ui-monospace,monospace; }
+.personal-directory-categories { min-width:0; border-top:2px solid var(--approved-rail); }
+.personal-directory-heading { display:flex; height:47px; align-items:center; border-bottom:1px solid var(--approved-line-strong); }
+.personal-directory-heading div { display:flex; align-items:baseline; gap:10px; }.personal-directory-heading strong{font-family:"Songti SC","Noto Serif SC",serif;font-size:16px}.personal-directory-heading span{color:var(--approved-muted);font-size:10px}
+.personal-directory-category { padding:18px 0 20px; border-bottom:1px solid var(--approved-line-strong); }
+.personal-directory-category > header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.personal-directory-category > header div { display:flex; align-items:center; gap:8px; }
+.personal-directory-category-icon { display:grid; width:25px; height:25px; place-items:center; color:#fff; background:var(--approved-rail); }
+.personal-directory-category > header small { color:var(--approved-accent); font:9px ui-monospace,monospace; }
+.personal-directory-category h2 { margin:0; font-family:"Songti SC","Noto Serif SC",serif; font-size:15px; }
+.personal-directory-category > header button { border:0; color:var(--approved-muted); background:transparent; cursor:pointer; font-size:10px; }
+.personal-directory-sites { display:grid; grid-template-columns:repeat(4,minmax(120px,1fr)); gap:7px; }
+.personal-directory-sites button { display:flex; min-width:0; height:41px; align-items:center; gap:8px; padding:0 10px; border:1px solid var(--approved-line); color:var(--approved-ink); background:rgba(255,255,255,.63); cursor:pointer; text-align:left; }
+.personal-directory-sites button:hover { border-color:#9eaaa3; background:#fff; }
+.personal-directory-sites .bookmark-icon { width:23px; height:23px; flex:0 0 23px; border-radius:5px; }
+.personal-directory-sites button > span:last-child { overflow:hidden; font-size:11px; text-overflow:ellipsis; white-space:nowrap; }
+.personal-directory-empty { margin:0; padding:12px; color:var(--approved-muted); background:rgba(255,255,255,.42); font-size:11px; }
+
+/* 综合搜索。 */
+.directory-shell .view-search .workspace-scroll-region { padding:0 38px 60px; }
+.directory-shell .view-search .directory-home { width:min(1100px,100%); margin:0 auto; }
+.unified-search-workspace { padding-top:28px; }
+.unified-search-workspace > header { padding-bottom:22px; border-bottom:1px solid var(--approved-line-strong); }
+.unified-search-summary { display:flex; align-items:baseline; gap:8px; padding:18px 0 12px; }.unified-search-summary strong{font:700 20px ui-monospace,monospace}.unified-search-summary span{color:var(--approved-muted);font-size:11px}
+.unified-search-results { border-top:1px solid var(--approved-line-strong); }
+.unified-search-results > button { display:grid; width:100%; min-height:72px; grid-template-columns:38px minmax(0,1fr) auto 18px; align-items:center; gap:14px; padding:10px 14px; border:0; border-bottom:1px solid var(--approved-line); color:var(--approved-ink); background:rgba(255,255,255,.55); cursor:pointer; text-align:left; }
+.unified-search-results > button:hover { background:#fff; }
+.unified-search-results .bookmark-icon,.unified-history-mark { display:grid; width:36px; height:36px; place-items:center; border:1px solid var(--approved-line); border-radius:6px; color:var(--approved-rail); background:#edf0ec; font-weight:700; }
+.unified-search-copy { min-width:0; }.unified-search-copy strong,.unified-search-copy small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.unified-search-copy strong{font-size:13px}.unified-search-copy small{margin-top:5px;color:var(--approved-muted);font-size:10px}
+.unified-search-sources { display:flex; gap:6px; }.unified-search-sources small{display:flex;align-items:center;gap:3px;padding:4px 6px;color:#65736c;background:#e8ece8;font-size:9px}
+.unified-search-empty { padding:60px 20px; color:var(--approved-muted); text-align:center; }
+
+/* 收藏、历史、设置沿用现有功能结构，只统一成批准版视觉。 */
+.directory-shell .view-collection .workspace-scroll-region,.directory-shell .view-history .workspace-scroll-region { padding:18px 30px 60px; }
+.directory-shell .bookmark-marketplace,.directory-shell .history-command-deck { border-color:var(--approved-line-strong); border-radius:0; background:var(--approved-panel); box-shadow:none; }
+.directory-shell .marketplace-page-icon,.directory-shell .history-title-icon { border:0; border-radius:4px; color:#fff; background:var(--approved-rail); }
+.directory-shell .marketplace-page-header h1,.directory-shell .history-titlebar strong { font-family:"Songti SC","Noto Serif SC",serif; }
+.directory-shell .marketplace-quick-views,.directory-shell .history-quick-views { background:#eceee9; }
+.directory-shell .marketplace-quick-views button.active,.directory-shell .history-quick-views button.active { color:#fff; background:var(--approved-rail); }
+.directory-shell .marketplace-quick-views button.active strong,.directory-shell .history-quick-views button.active strong { color:#bdcbc4; }
+.directory-shell .marketplace-quick-views button.active::after,.directory-shell .history-quick-views button.active::after { background:#d7b6aa; }
+.directory-shell .marketplace-search:focus-within,.directory-shell .history-main-search:focus-within { border-color:#708079; box-shadow:0 0 0 3px rgba(23,49,40,.08); }
+.directory-shell .marketplace-filter-heading { color:var(--approved-rail); }
+.directory-shell .bookmark-marketplace .marketplace-facet-row button:hover,.directory-shell .bookmark-marketplace .marketplace-facet-row button.active,.directory-shell .history-facet-row button:hover,.directory-shell .history-facet-row button.active { border-color:#b9c4be; color:var(--approved-rail); background:#e8ede9; }
+.directory-shell .marketplace-bookmark,.directory-shell .history-result-card { border-radius:0; }
+
+.directory-shell .view-settings .search-area { display:none; }
+.directory-shell .view-settings .workspace-scroll-region { padding:0; }
+.directory-shell .view-settings .settings-content.embedded { display:grid; width:100%; height:100%; grid-template-rows:minmax(0,1fr) auto; border:0; border-radius:0; background:var(--approved-paper); box-shadow:none; }
+.directory-shell .view-settings .settings-main { display:grid; min-height:0; grid-template-columns:220px minmax(0,1fr); grid-template-rows:auto minmax(0,1fr); padding:0; overflow:hidden; }
+.directory-shell .view-settings .settings-embedded-tabs { display:flex; grid-column:1; grid-row:1 / span 2; flex-direction:column; gap:3px; margin:0; padding:28px 14px; overflow:auto; border-right:1px solid var(--approved-line-strong); border-bottom:0; background:#e8eae5; }
+.directory-shell .view-settings .settings-embedded-tabs::before { margin:0 8px 14px; color:var(--approved-muted); content:"设置中心"; font-family:"Songti SC","Noto Serif SC",serif; font-size:19px; font-weight:700; }
+.directory-shell .view-settings .settings-embedded-tabs button { min-height:42px; flex:0 0 auto; justify-content:flex-start; padding:0 11px; border-radius:4px; color:#56635d; background:transparent; text-align:left; }
+.directory-shell .view-settings .settings-embedded-tabs button.is-active { border-bottom-color:transparent; color:#fff; background:var(--approved-rail); box-shadow:inset 3px 0 #d7bca6; }
+.directory-shell .view-settings .settings-page-header { grid-column:2; grid-row:1; padding:28px 38px 20px; border-bottom:1px solid var(--approved-line-strong); }
+.directory-shell .view-settings .settings-page-header h2 { font-family:"Songti SC","Noto Serif SC",serif; font-size:28px; }
+.directory-shell .view-settings .settings-page-body { grid-column:2; grid-row:2; padding:22px 38px 40px; }
+.directory-shell .view-settings .settings-section,.directory-shell .view-settings .settings-card,.directory-shell .view-settings .compact-settings { border-color:var(--approved-line); border-radius:0; background:var(--approved-panel); box-shadow:none; }
+.directory-shell .view-settings .settings-footer { border-top:1px solid var(--approved-line-strong); background:#eef0ec; }
+.directory-shell .view-settings .primary-button { border-color:var(--approved-rail); border-radius:4px; background:var(--approved-rail); }
+.directory-shell .view-settings .primary-button:hover { border-color:#23483c; background:#23483c; }
+.directory-shell .view-settings input:checked + .switch-track,
+.directory-shell .view-settings .switch-row input:checked + span,
+.directory-shell .view-settings .progress-fill,
+.directory-shell .view-settings .health-progress > span { background:var(--approved-rail); }
+.directory-shell .view-settings .settings-page-body .switch-row input:checked { border-color:var(--approved-rail); background:var(--approved-rail); }
+
+/* 收藏与历史从后台卡片还原为目录检索页。 */
+.directory-page-eyebrow { display:block; margin-bottom:7px; color:var(--approved-accent); font:700 9px/1 ui-monospace,monospace; letter-spacing:.15em; }
+.directory-shell .view-collection .bookmark-marketplace,.directory-shell .view-history .history-command-deck { border:0; background:transparent; }
+.directory-shell .marketplace-page-header,.directory-shell .history-titlebar { min-height:126px; align-items:flex-start; padding:10px 4px 22px; border-bottom:1px solid var(--approved-line-strong); background:transparent; }
+.directory-shell .marketplace-page-icon,.directory-shell .history-title-icon { display:none; }
+.directory-shell .marketplace-page-header > div,.directory-shell .history-titlebar > span:nth-child(2) { display:block; }
+.directory-shell .marketplace-page-header h1,.directory-shell .history-titlebar strong { display:block; margin:0; font-size:clamp(30px,3vw,44px); line-height:1.08; letter-spacing:-.04em; }
+.directory-shell .marketplace-page-header p,.directory-shell .history-titlebar small { display:block; margin-top:10px; color:var(--approved-muted); font-size:12px; line-height:1.6; }
+.directory-shell .marketplace-local-badge,.directory-shell .history-local-badge { margin-top:9px; border:0; color:var(--approved-muted); background:transparent; }
+.directory-shell .marketplace-quick-views,.directory-shell .history-quick-views { margin-top:0; border-bottom:1px solid var(--approved-line-strong); background:#eef0ec; }
+.directory-shell .marketplace-quick-views button,.directory-shell .history-quick-views button { min-height:48px; }
+.directory-shell .marketplace-search,.directory-shell .history-main-search { height:56px; margin:18px 4px; border-radius:0; background:#fff; }
+.directory-shell .marketplace-filter-heading { padding:0 4px 10px; border-bottom:1px solid var(--approved-line); }
+.directory-shell .marketplace-facets,.directory-shell .history-facet-matrix { border-top:0; border-bottom:1px solid var(--approved-line-strong); background:transparent; }
+.directory-shell .marketplace-facet-row,.directory-shell .history-facet-row { min-height:46px; border-color:var(--approved-line); }
+.directory-shell .history-filter-toggle { display:flex; min-height:40px; align-items:center; gap:7px; margin-left:auto; padding:0 4px; border:0; color:var(--approved-rail); background:transparent; cursor:pointer; font-size:10px; font-weight:700; }
+.directory-shell .history-filter-toggle:hover { color:var(--approved-accent); }
+.directory-shell .history-advanced-filters { border-top:1px solid var(--approved-line); }
+.directory-shell .history-advanced-facet-matrix { border-bottom:1px solid var(--approved-line-strong); }
+.directory-shell .marketplace-toolbar,.directory-shell .history-result-toolbar { min-height:60px; padding-inline:4px; border-bottom:1px solid var(--approved-line-strong); }
+.directory-shell .marketplace-results,.directory-shell .history-results { gap:0; }
+.directory-shell .bookmark-marketplace .marketplace-bookmark,.directory-shell .history-result-card { min-height:82px; margin:0; padding:10px 4px; border:0; border-bottom:1px solid var(--approved-line); background:transparent; box-shadow:none; }
+.directory-shell .bookmark-marketplace .marketplace-bookmark:hover,.directory-shell .history-result-card:hover { transform:none; background:#fff; box-shadow:none; }
+.directory-shell .marketplace-bookmark-summary,.directory-shell .history-result-main > p { display:none; }
+.directory-shell .marketplace-bookmark-copy { gap:6px; }
+.directory-shell .marketplace-bookmark-heading strong,.directory-shell .history-result-heading h3 { font-size:13px; }
+.directory-shell .marketplace-open-action,.directory-shell .history-open-url { border:0; color:var(--approved-accent); background:transparent; }
+.directory-shell .marketplace-bookmark-tags small,.directory-shell .marketplace-bookmark-meta small,.directory-shell .history-result-tags span { border:0; border-radius:0; background:#edf0ec; }
+
+/* 批准稿中的编号一级栏与永久分离的二、三级栏目。 */
+.directory-shell .bookmark-sidebar-logo { font:800 11px/1 ui-monospace,monospace; letter-spacing:-.04em; }
+.directory-shell .bookmark-sidebar-nav-number { position:static!important; width:auto!important; height:auto!important; overflow:visible!important; clip:auto!important; color:#91a79d!important; font:700 10px/1 ui-monospace,monospace!important; letter-spacing:.04em; }
+.directory-shell .bookmark-primary-rail nav button.active .bookmark-sidebar-nav-number { color:#efd9ce!important; }
+.directory-shell .bookmark-sidebar-panel-heading { flex:0 0 auto; margin:0 6px 18px; padding-bottom:14px; border-bottom:1px solid var(--approved-line-strong); }
+.directory-shell .bookmark-sidebar-panel-heading span { display:block; color:var(--approved-accent); font:700 9px/1 ui-monospace,monospace; letter-spacing:.14em; }
+.directory-shell .bookmark-sidebar-panel-heading h2 { margin:7px 0 0; font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",serif; font-size:18px; line-height:1.25; }
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-branch { margin-bottom:2px; }
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select { width:100%; border:0; cursor:pointer; text-align:left; }
+.directory-shell .bookmark-sidebar-tertiary { position:absolute; inset:0 auto 0 410px; display:flex; width:214px; min-height:0; flex-direction:column; padding:26px 14px 18px; border-right:1px solid var(--approved-line-strong); color:#425049; background:#f6f6f1; }
+.directory-shell .bookmark-sidebar-tertiary .bookmark-sidebar-groups { display:grid; gap:3px; margin:0; padding:0; overflow:auto; border:0; }
+.directory-shell .bookmark-sidebar-tertiary .bookmark-sidebar-groups button { display:grid; width:100%; min-height:38px; grid-template-columns:12px minmax(0,1fr) auto; align-items:center; gap:7px; padding:0 9px; border:0; border-radius:3px; color:#68756f; background:transparent; cursor:pointer; text-align:left; }
+.directory-shell .bookmark-sidebar-tertiary .bookmark-sidebar-groups button:hover { color:var(--approved-ink); background:#fff; }
+.directory-shell .bookmark-sidebar-tertiary .bookmark-sidebar-groups button.active { color:#fff; background:var(--approved-rail); }
+.directory-shell .bookmark-sidebar-tertiary .bookmark-sidebar-groups small { color:inherit; font:9px ui-monospace,monospace; opacity:.72; }
+.directory-shell .bookmark-sidebar-empty-groups { margin:4px 2px; padding:13px 10px; color:var(--approved-muted); border:1px dashed var(--approved-line-strong); font-size:11px; }
+
+/* 冷静、清晰的内容画布；暖纸色只保留在导航层。 */
+.directory-shell .workspace-frame,.directory-shell .workspace-frame.has-home-time { background:rgba(249,250,247,.975); }
+.directory-shell .search-area { background:rgba(249,250,247,.97); }
+.personal-directory-intro h1,.unified-search-workspace h1,.directory-shell .view-settings .settings-page-header h2,.directory-shell .marketplace-page-header h1,.directory-shell .history-titlebar strong { font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",serif; }
+.directory-shell .view-home .deep-usage-grid { grid-template-columns:repeat(10,minmax(72px,1fr)); }
+
+/* 综合检索：左侧筛选、右侧扁平结果。 */
+.unified-search-layout { display:grid; grid-template-columns:220px minmax(0,1fr); gap:28px; align-items:start; margin-top:22px; }
+.unified-search-facets { border-top:2px solid var(--approved-rail); border-bottom:1px solid var(--approved-line-strong); background:#eef0ec; }
+.unified-search-facets section { display:grid; gap:3px; padding:16px 13px; border-bottom:1px solid var(--approved-line); }
+.unified-search-facets section:last-child { border-bottom:0; }
+.unified-search-facets section > span { margin-bottom:5px; color:var(--approved-rail); font-size:11px; font-weight:750; }
+.unified-search-facets button { min-height:34px; padding:0 9px; border:0; color:#68756f; background:transparent; cursor:pointer; text-align:left; }
+.unified-search-facets button:hover,.unified-search-facets button.active { color:#fff; background:var(--approved-rail); }
+.unified-search-facets p { margin:0; color:var(--approved-muted); font-size:10px; line-height:1.7; }
+.unified-search-result-column { min-width:0; }
+.unified-search-summary { padding-top:0; }
+.unified-search-results > button { min-height:82px; }
+
+/* 设置总览先展示功能地图，再进入各项深层设置。 */
+.settings-overview { display:grid; gap:28px; }
+.settings-overview-group { display:grid; gap:12px; }
+.settings-overview-group h3 { margin:0; padding-bottom:10px; border-bottom:1px solid var(--approved-line-strong); font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",serif; font-size:17px; }
+.settings-overview-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); border-top:1px solid var(--approved-line); border-left:1px solid var(--approved-line); }
+.settings-overview-grid button { position:relative; display:grid; min-height:132px; grid-template-columns:1fr auto; align-content:start; gap:8px; padding:18px; border:0; border-right:1px solid var(--approved-line); border-bottom:1px solid var(--approved-line); color:var(--approved-ink); background:var(--approved-panel); cursor:pointer; text-align:left; }
+.settings-overview-grid button:hover { background:#eef2ee; }
+.settings-overview-grid button small { grid-column:1 / -1; color:var(--approved-accent); font:700 9px ui-monospace,monospace; }
+.settings-overview-grid button strong { font-family:"Noto Serif SC","Source Han Serif SC","Songti SC",serif; font-size:15px; }
+.settings-overview-grid button > span { grid-column:1 / -1; color:var(--approved-muted); font-size:10px; line-height:1.65; }
+.settings-overview-grid button svg { grid-column:2; grid-row:2; color:var(--approved-muted); }
+
+@media (max-width:1100px) {
+  .directory-shell .bookmark-sidebar,.directory-shell .bookmark-sidebar.open,.directory-shell .bookmark-sidebar.collapsed { width:168px; }
+  .directory-shell .bookmark-primary-rail { width:168px; padding-inline:12px; }
+  .directory-shell .bookmark-sidebar.has-category-panel { width:538px; }
+  .directory-shell .bookmark-sidebar-secondary { left:168px; width:190px; }
+  .directory-shell .bookmark-sidebar-tertiary { left:358px; width:180px; }
+  .directory-shell .workspace-frame,.directory-shell .workspace-frame.has-home-time { width:calc(100vw - 168px); margin-left:168px; }
+  .directory-shell .workspace-frame.has-category-panel { width:calc(100vw - 538px); margin-left:538px; }
+  .directory-shell .search-area,.directory-shell .view-home .workspace-scroll-region,.directory-shell .view-search .workspace-scroll-region { padding-inline:24px; }
+  .directory-shell .view-home .deep-usage-grid { grid-template-columns:repeat(5,1fr); }
+  .personal-directory-sites { grid-template-columns:repeat(3,1fr); }
+}

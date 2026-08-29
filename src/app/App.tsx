@@ -20,51 +20,40 @@ import {
   sortableKeyboardCoordinates,
   useSortable,
   rectSortingStrategy,
-  verticalListSortingStrategy,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import {
   ArrowSquareOut,
   ArrowCounterClockwise,
-  CaretDown,
   Check,
   Copy,
   DotsThree,
   FolderOpen,
-  GearSix,
   GlobeSimple,
   MagnifyingGlass,
   PencilSimple,
   Plus,
-  PlusCircle,
   Sparkle,
-  SquaresFour,
   Trash,
   WarningCircle,
   X,
 } from "@phosphor-icons/react";
 import {
-  SiBaidu,
-  SiDuckduckgo,
-} from "@icons-pack/react-simple-icons";
-import {
   type FormEvent,
   type MouseEvent as ReactMouseEvent,
-  type WheelEvent as ReactWheelEvent,
   useCallback,
   useEffect,
   useMemo,
   useRef,
   useState,
 } from "react";
-import { DEFAULT_SETTINGS, SEARCH_ENGINES } from "@/domain/constants";
-import { classicQuoteForDate } from "@/domain/classicQuotes";
+import { DEFAULT_SETTINGS } from "@/domain/constants";
 import {
-  advanceCategoryBoundaryIntent,
-  adjacentCategoryId,
-  categoryBoundaryDirection,
-  type CategoryBoundaryIntentState,
-} from "@/domain/categoryScroll";
+  createBookmarkImportSummary,
+  type BookmarkImportSummary,
+  type BookmarkSyncChanges,
+  compareBookmarkImports,
+} from "@/domain/bookmarkImport";
 import {
   BOOKMARK_GROUP_DWELL_MS,
   isBookmarkGroupCenter,
@@ -102,6 +91,7 @@ import {
   type BookmarkCommandPlan,
 } from "@/domain/commands";
 import { createPreviewWorkspace } from "@/domain/seed";
+import { HISTORY_TAXONOMY } from "@/domain/historyTaxonomy";
 import { selectTaggingCandidates } from "@/domain/tagging";
 import type {
   AiJob,
@@ -116,11 +106,11 @@ import type {
   BookmarkRecord,
   CloudState,
   CategoryIcon,
-  SearchMode,
+  HistoryEntry,
   SearchResolution,
+  UsageStat,
   WorkspaceLayout,
 } from "@/domain/types";
-import googleLogoUrl from "@/assets/google-g-logo.svg";
 import { LAYOUT_VERSION } from "@/domain/types";
 import {
   createBackupDocument,
@@ -153,6 +143,7 @@ import {
 import type { AppRuntime } from "@/services/runtime";
 import {
   clearAiOrganizationState,
+  loadBookmarkImportSummary,
   loadAiOrganizationBackup,
   loadCloudState,
   loadSettings,
@@ -160,6 +151,7 @@ import {
   recordCommandExecution,
   redoCommandExecution,
   saveSettings,
+  saveBookmarkImportSummary,
   saveWorkspace,
   undoCommandExecution,
 } from "@/services/storage";
@@ -196,7 +188,23 @@ import { Modal } from "./Modal";
 import { SettingsPanel, type SettingsSectionId } from "./SettingsPanel";
 import { TagEditor } from "./TagEditor";
 import { HomeClock } from "./HomeClock";
-import { WidgetDashboard } from "./WidgetDashboard";
+import { rankDeepUsageBookmarks, rankFrequentBookmarks } from "@/domain/history";
+import {
+  buildBookmarkMarketplaceItems,
+  type BookmarkMarketplaceFilters,
+  type BookmarkMarketplaceSort,
+} from "@/domain/bookmarkMarketplace";
+import {
+  createInitialDomainOrganization,
+  shouldCreateInitialDomainOrganization,
+} from "@/domain/initialOrganization";
+import { HistoryPage } from "./HistoryPage";
+import { DirectorySidebar, type HomeView } from "./HomeNavigation";
+import { BookmarkImportStatus } from "./BookmarkImportStatus";
+import { BookmarkMarketplace } from "./BookmarkMarketplace";
+import { PersonalDirectoryHome } from "./PersonalDirectoryHome";
+import { UnifiedSearchWorkspace } from "./UnifiedSearchWorkspace";
+import { displayCategoryTitle } from "@/domain/categoryLabels";
 import {
   I18nProvider,
   translate,
@@ -232,6 +240,7 @@ const workspaceCollisionDetection: CollisionDetection = (args) => {
 
 interface AppProps {
   runtime: AppRuntime;
+  initialHomeView?: HomeView;
 }
 
 interface BookmarkModalState {
@@ -290,14 +299,6 @@ interface PendingCategoryNavigation {
   categoryId: string;
   block: ScrollLogicalPosition;
   behavior: ScrollBehavior;
-}
-
-type WorkspaceView = "widgets" | "category";
-
-interface CategoryHoverLabel {
-  title: string;
-  top: number;
-  right: number;
 }
 
 interface BookmarkDropPreview {
@@ -386,8 +387,15 @@ function findBookmarkPlacement(
   }
   return undefined;
 }
+function bookmarkUrlSummary(url: string): string {
+  try {
+    return new URL(url).hostname.replace(/^www\./, "");
+  } catch {
+    return url;
+  }
+}
 
-export function App({ runtime }: AppProps) {
+export function App({ runtime, initialHomeView = "home" }: AppProps) {
   const [bookmarks, setBookmarks] = useState<BookmarkRecord[]>([]);
   const [workspace, setWorkspace] = useState<WorkspaceLayout>();
   const [settings, setSettings] = useState<AppSettings>(DEFAULT_SETTINGS);
@@ -395,15 +403,14 @@ export function App({ runtime }: AppProps) {
     key: TranslationKey,
     values?: Record<string, string | number>,
   ) => translate(settings.language, key, values);
-  const [mode, setMode] = useState<SearchMode>("web");
   const [query, setQuery] = useState("");
   const [resolution, setResolution] = useState<SearchResolution>();
   const [commandUi, setCommandUi] = useState<CommandUiState>();
   const [highlightIds, setHighlightIds] = useState<string[]>([]);
-  const [engineOpen, setEngineOpen] = useState(false);
+  const [searchSuggestionsOpen, setSearchSuggestionsOpen] = useState(false);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [settingsInitialSection, setSettingsInitialSection] =
-    useState<SettingsSectionId>("tagging");
+    useState<SettingsSectionId>("overview");
   const [bookmarkModal, setBookmarkModal] = useState<BookmarkModalState>();
   const [textModal, setTextModal] = useState<TextModalState>();
   const [categoryEditor, setCategoryEditor] = useState<CategoryEditorState>();
@@ -423,13 +430,31 @@ export function App({ runtime }: AppProps) {
     useState<FaviconLoadProgress>();
   const [toast, setToast] = useState("");
   const [now, setNow] = useState(() => new Date());
-  const [workspaceView, setWorkspaceView] = useState<WorkspaceView>("widgets");
   const [draggedBookmark, setDraggedBookmark] = useState<BookmarkRecord>();
   const [draggedGroup, setDraggedGroup] = useState<BookmarkGroup>();
   const [bookmarkDropPreview, setBookmarkDropPreview] =
     useState<BookmarkDropPreview>();
-  const [categoryHoverLabel, setCategoryHoverLabel] =
-    useState<CategoryHoverLabel>();
+  const [homeView, setHomeView] = useState<HomeView>(initialHomeView);
+  const [historyEntries, setHistoryEntries] = useState<HistoryEntry[]>([]);
+  const [historyCategoryIds, setHistoryCategoryIds] = useState<string[]>([]);
+  const [historyGroupIds, setHistoryGroupIds] = useState<string[]>([]);
+  const [historyFacetCounts, setHistoryFacetCounts] = useState<Record<string, number>>({});
+  const [usageStats, setUsageStats] = useState<UsageStat[]>([]);
+  const [marketplaceFilters, setMarketplaceFilters] = useState<BookmarkMarketplaceFilters>({
+    categoryIds: [],
+    groupIds: [],
+    types: [],
+    usage: [],
+    projects: [],
+  });
+  const [marketplaceSort, setMarketplaceSort] = useState<BookmarkMarketplaceSort>("relevance");
+  const [bookmarkImportSummary, setBookmarkImportSummary] =
+    useState<BookmarkImportSummary>();
+  const [bookmarkImportBusy, setBookmarkImportBusy] = useState(false);
+  const [bookmarkSyncChanges, setBookmarkSyncChanges] =
+    useState<BookmarkSyncChanges>();
+  const [showBookmarkImportResult, setShowBookmarkImportResult] =
+    useState(false);
   const initialized = useRef(false);
   const searchInput = useRef<HTMLInputElement>(null);
   const draggedBookmarkRef = useRef<BookmarkRecord | undefined>(undefined);
@@ -444,10 +469,6 @@ export function App({ runtime }: AppProps) {
   const categoryViewportRef = useRef<HTMLDivElement>(null);
   const pendingCategoryNavigationRef =
     useRef<PendingCategoryNavigation | undefined>(undefined);
-  const categoryWheelUnlockTimerRef = useRef<number | undefined>(undefined);
-  const categoryWheelLockedRef = useRef(false);
-  const categoryBoundaryIntentRef =
-    useRef<CategoryBoundaryIntentState | undefined>(undefined);
   const initialCategoryScrollDoneRef = useRef(false);
   const backgroundLibraryRef = useRef<{ revoke(): void } | undefined>(undefined);
   const backgroundRotationInitializedRef = useRef(false);
@@ -473,8 +494,6 @@ export function App({ runtime }: AppProps) {
       (category) => category.id === workspace?.activeCategoryId,
     ) ?? visibleCategories[0];
   const activeCategoryId = activeCategory?.id;
-  const showWidgetHome =
-    settings.widgets.enabled && workspaceView === "widgets";
 
   useEffect(() => {
     if (
@@ -511,11 +530,18 @@ export function App({ runtime }: AppProps) {
 
   const refreshBookmarks = useCallback(async () => {
     const nextBookmarks = await runtime.loadBookmarks();
+    const nextImportSummary = createBookmarkImportSummary(nextBookmarks);
+    const changes = compareBookmarkImports(bookmarks, nextBookmarks);
     setBookmarks(nextBookmarks);
     setWorkspace((current) =>
       current ? reconcileWorkspace(current, nextBookmarks) : current,
     );
-  }, [runtime]);
+    setBookmarkImportSummary(nextImportSummary);
+    if (runtime.kind === "chrome") {
+      await saveBookmarkImportSummary(nextImportSummary);
+    }
+    return { summary: nextImportSummary, changes };
+  }, [bookmarks, runtime]);
 
   const refreshBackgroundLibrary = useCallback(
     async (cloudApiBaseUrl: string, rotateOnOpen = false) => {
@@ -559,12 +585,19 @@ export function App({ runtime }: AppProps) {
   useEffect(() => {
     let mounted = true;
     void (async () => {
-      const [loadedBookmarks, storedLayout, storedSettings, storedCloudState] =
+      const [
+        loadedBookmarks,
+        storedLayout,
+        storedSettings,
+        storedCloudState,
+        storedBookmarkImportSummary,
+      ] =
         await Promise.all([
         runtime.loadBookmarks(),
         loadWorkspace(),
         loadSettings(),
         loadCloudState(),
+        loadBookmarkImportSummary(),
       ]);
       if (!mounted) return;
       const baseLayout =
@@ -575,10 +608,24 @@ export function App({ runtime }: AppProps) {
             : buildWorkspaceFromBookmarks(loadedBookmarks),
           loadedBookmarks,
         );
+      const reconciledLayout = reconcileWorkspace(baseLayout, loadedBookmarks);
+      const nextLayout = runtime.kind === "chrome"
+        && shouldCreateInitialDomainOrganization(reconciledLayout, loadedBookmarks)
+        ? createInitialDomainOrganization(reconciledLayout, loadedBookmarks)
+        : reconciledLayout;
       setBookmarks(loadedBookmarks);
-      setWorkspace(reconcileWorkspace(baseLayout, loadedBookmarks));
+      setWorkspace(nextLayout);
+      if (nextLayout !== reconciledLayout) void saveWorkspace(nextLayout);
       setSettings(storedSettings);
       setCloudState(storedCloudState);
+      const nextImportSummary = createBookmarkImportSummary(loadedBookmarks);
+      setBookmarkImportSummary(nextImportSummary);
+      setShowBookmarkImportResult(
+        runtime.kind === "chrome" && !storedBookmarkImportSummary,
+      );
+      if (runtime.kind === "chrome") {
+        void saveBookmarkImportSummary(nextImportSummary);
+      }
       setJobs(await listJobs());
       initialized.current = true;
       void refreshBackgroundLibrary(storedSettings.cloudApiBaseUrl, true);
@@ -587,6 +634,20 @@ export function App({ runtime }: AppProps) {
       mounted = false;
     };
   }, [refreshBackgroundLibrary, runtime]);
+
+  const manuallyRefreshChromeBookmarks = useCallback(async () => {
+    setBookmarkImportBusy(true);
+    try {
+      const { changes } = await refreshBookmarks();
+      setBookmarkSyncChanges(changes);
+      setShowBookmarkImportResult(true);
+      setToast(changes.added > 0
+        ? `已同步 Chrome 书签，新增 ${changes.added} 个网址`
+        : "Chrome 书签已是最新");
+    } finally {
+      setBookmarkImportBusy(false);
+    }
+  }, [refreshBookmarks]);
 
   useEffect(() => {
     const interval = window.setInterval(() => setNow(new Date()), 1_000);
@@ -693,7 +754,6 @@ export function App({ runtime }: AppProps) {
     const closeMenus = () => {
       setContext(undefined);
       setCategoryContext(undefined);
-      setEngineOpen(false);
     };
     window.addEventListener("click", closeMenus);
     return () => window.removeEventListener("click", closeMenus);
@@ -706,7 +766,7 @@ export function App({ runtime }: AppProps) {
   }, [toast]);
 
   useEffect(() => {
-    if (!workspace || showWidgetHome || initialCategoryScrollDoneRef.current) {
+    if (!workspace || initialCategoryScrollDoneRef.current) {
       return;
     }
     if (!activeCategoryId || activeCategoryId === visibleCategories[0]?.id) {
@@ -718,14 +778,14 @@ export function App({ runtime }: AppProps) {
       findCategorySection(
         appShellRef.current,
         activeCategoryId,
-      )?.scrollIntoView({ block: "start" });
+      )?.scrollIntoView?.({ block: "start" });
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [activeCategoryId, showWidgetHome, visibleCategories, workspace]);
+  }, [activeCategoryId, visibleCategories, workspace]);
 
   useEffect(() => {
     const categoryId = activeCategoryId;
-    if (!categoryId || showWidgetHome) return;
+    if (!categoryId) return;
     const frame = window.requestAnimationFrame(() => {
       const rail = appShellRef.current?.querySelector<HTMLElement>(
         ".rail-categories",
@@ -756,13 +816,12 @@ export function App({ runtime }: AppProps) {
       }
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [activeCategoryId, showWidgetHome]);
+  }, [activeCategoryId]);
 
   useEffect(() => {
     const categoryId = activeCategoryId;
     const pending = pendingCategoryNavigationRef.current;
     if (
-      showWidgetHome ||
       !categoryId ||
       pending?.categoryId !== categoryId
     ) {
@@ -774,25 +833,9 @@ export function App({ runtime }: AppProps) {
         block: pending.block,
       });
       pendingCategoryNavigationRef.current = undefined;
-      if (categoryWheelUnlockTimerRef.current !== undefined) {
-        window.clearTimeout(categoryWheelUnlockTimerRef.current);
-      }
-      categoryWheelUnlockTimerRef.current = window.setTimeout(() => {
-        categoryWheelLockedRef.current = false;
-        categoryWheelUnlockTimerRef.current = undefined;
-      }, 260);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [activeCategoryId, showWidgetHome]);
-
-  useEffect(
-    () => () => {
-      if (categoryWheelUnlockTimerRef.current !== undefined) {
-        window.clearTimeout(categoryWheelUnlockTimerRef.current);
-      }
-    },
-    [],
-  );
+  }, [activeCategoryId]);
 
   useEffect(() => {
     if (!searchFocusTarget) return;
@@ -838,6 +881,37 @@ export function App({ runtime }: AppProps) {
     () => new Map(bookmarks.map((bookmark) => [bookmark.id, bookmark])),
     [bookmarks],
   );
+  const frequentBookmarks = useMemo(
+    () => rankFrequentBookmarks(bookmarks, historyEntries, usageStats).map((item) => item.bookmark),
+    [bookmarks, historyEntries, usageStats],
+  );
+  const deepUsageBookmarks = useMemo(
+    () => rankDeepUsageBookmarks(bookmarks, historyEntries, usageStats, now.getTime(), 10),
+    [bookmarks, historyEntries, now, usageStats],
+  );
+  const marketplaceItems = useMemo(
+    () => buildBookmarkMarketplaceItems({
+      bookmarks,
+      categories: visibleCategories,
+      history: historyEntries,
+      usage: usageStats,
+      now: now.getTime(),
+    }),
+    [bookmarks, historyEntries, now, usageStats, visibleCategories],
+  );
+
+  useEffect(() => {
+    let active = true;
+    void Promise.all([
+      runtime.searchHistory({ text: "", startTime: Date.now() - 180 * 86_400_000, maxResults: 10_000 }),
+      runtime.loadUsageStats(),
+    ]).then(([history, usage]) => {
+      if (!active) return;
+      setHistoryEntries(history);
+      setUsageStats(usage);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [runtime, bookmarks.length]);
   const faviconTargetKey = useMemo(
     () =>
       bookmarks
@@ -862,15 +936,30 @@ export function App({ runtime }: AppProps) {
     };
   }, [faviconTargetKey, runtime]);
 
-  const activeEngine =
-    SEARCH_ENGINES.find((engine) => engine.id === settings.engineId) ??
-    SEARCH_ENGINES[0]!;
   const commandMode = query.trimStart().startsWith("/");
+  const localSearchSuggestions = useMemo(() => {
+    const fallback = ["AI 工具", "技术文档", "课程资料", "工作平台", "内容创作"];
+    const candidates = [
+      ...(workspace?.categories ?? []).flatMap((category) => category.groups.map((group) => group.title)),
+      ...bookmarks.flatMap((bookmark) => [...bookmark.aiTags, ...bookmark.tags]),
+      ...(workspace?.categories ?? []).map((category) => category.title),
+      ...bookmarks.map((bookmark) => bookmark.title),
+      ...fallback,
+    ];
+    const seen = new Set<string>();
+    return candidates.filter((candidate) => {
+      const value = candidate.trim();
+      const key = value.toLocaleLowerCase("zh-CN");
+      if (!value || value === "未分类" || value === "其它分类" || value.length > 24 || seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    }).slice(0, 5);
+  }, [bookmarks, workspace?.categories]);
   const currentBackground =
     backgroundAssets.find(
       (asset) => asset.id === settings.background.currentAssetId,
     ) ?? backgroundAssets[0] ?? BUILTIN_BACKGROUNDS[0]!;
-  const dailyQuote = classicQuoteForDate(now);
+  const showCustomBackground = Boolean(currentBackground.url);
 
   if (!workspace) {
     return (
@@ -892,116 +981,44 @@ export function App({ runtime }: AppProps) {
     });
   }
 
-  function showWidgetsHome() {
-    if (!settings.widgets.enabled) return;
-    categoryBoundaryIntentRef.current = undefined;
-    pendingCategoryNavigationRef.current = undefined;
-    categoryWheelLockedRef.current = false;
-    if (categoryWheelUnlockTimerRef.current !== undefined) {
-      window.clearTimeout(categoryWheelUnlockTimerRef.current);
-      categoryWheelUnlockTimerRef.current = undefined;
-    }
-    setExpandedGroup(undefined);
-    setWorkspaceView("widgets");
-    window.requestAnimationFrame(() => {
-      if (categoryViewportRef.current) {
-        categoryViewportRef.current.scrollTop = 0;
-      }
-    });
-  }
-
   function scrollToCategory(categoryId: string) {
-    categoryBoundaryIntentRef.current = undefined;
-    if (!showWidgetHome && categoryId === activeCategoryId) {
+    setHomeView("category");
+    updateWorkspace((next) => {
+      next.activeCategoryId = categoryId;
+    });
+    window.requestAnimationFrame(() => {
       findCategorySection(appShellRef.current, categoryId)?.scrollIntoView({
         behavior: "smooth",
         block: "start",
       });
-      return;
-    }
-    pendingCategoryNavigationRef.current = {
-      categoryId,
-      block: "start",
-      behavior: "smooth",
-    };
-    setWorkspaceView("category");
-    if (categoryId !== activeCategoryId) {
-      updateWorkspace((next) => {
-        next.activeCategoryId = categoryId;
-      });
-    }
+    });
   }
 
-  function handleCategoryViewportWheel(event: ReactWheelEvent<HTMLElement>) {
-    if (categoryWheelLockedRef.current || event.deltaY === 0) return;
-    const currentWorkspace = workspace;
-    if (!currentWorkspace) return;
-    const eventTarget = event.target;
-    if (
-      eventTarget instanceof Element &&
-      eventTarget.closest(
-        ".category-rail, .group-detail-overlay, .modal-backdrop, .context-menu",
-      )
-    ) {
-      return;
-    }
-    const shell = categoryViewportRef.current;
-    if (showWidgetHome) {
-      if (event.deltaY < 0 || !shell) return;
-      const firstCategoryId = visibleCategories[0]?.id;
-      if (!firstCategoryId) return;
-      event.preventDefault();
-      categoryBoundaryIntentRef.current = undefined;
-      categoryWheelLockedRef.current = true;
-      pendingCategoryNavigationRef.current = {
-        categoryId: firstCategoryId,
-        block: "start",
-        behavior: "auto",
-      };
-      setWorkspaceView("category");
-      if (currentWorkspace.activeCategoryId !== firstCategoryId) {
-        updateWorkspace((next) => {
-          next.activeCategoryId = firstCategoryId;
-        });
-      }
-      return;
-    }
-    if (!activeCategoryId) return;
-    const section = findCategorySection(
-      shell,
-      activeCategoryId,
+  function openSettings() {
+    setSettingsInitialSection("overview");
+    setHomeView("settings");
+    window.requestAnimationFrame(() => categoryViewportRef.current?.scrollTo?.({ top: 0 }));
+  }
+
+  function handleDirectoryScroll() {
+    if (homeView === "history") return;
+    const viewport = categoryViewportRef.current;
+    if (!viewport) return;
+    const viewportBounds = viewport.getBoundingClientRect();
+    const anchor = viewportBounds.top + 80;
+    const sections = Array.from(
+      viewport.querySelectorAll<HTMLElement>("[data-category-section]"),
     );
-    if (!shell || !section) return;
-    const direction = categoryBoundaryDirection(
-      section.getBoundingClientRect(),
-      shell.getBoundingClientRect(),
-      event.deltaY,
-    );
-    if (!direction) {
-      categoryBoundaryIntentRef.current = undefined;
-      return;
-    }
-    const boundaryIntent = advanceCategoryBoundaryIntent(
-      categoryBoundaryIntentRef.current,
-      direction,
-      event.deltaY,
-      Date.now(),
-    );
-    categoryBoundaryIntentRef.current = boundaryIntent.state;
-    if (!boundaryIntent.confirmed) return;
-    categoryBoundaryIntentRef.current = undefined;
-    const categoryId = adjacentCategoryId(
-      visibleCategories.map((category) => category.id),
-      activeCategoryId,
-      direction,
-    );
-    if (!categoryId) return;
-    categoryWheelLockedRef.current = true;
-    pendingCategoryNavigationRef.current = {
-      categoryId,
-      block: direction === "next" ? "start" : "end",
-      behavior: "auto",
-    };
+    const visibleSection = sections.find((section) => {
+      const bounds = section.getBoundingClientRect();
+      return bounds.top <= anchor && bounds.bottom > anchor;
+    }) ?? sections.find((section) => {
+      const bounds = section.getBoundingClientRect();
+      return bounds.top < viewportBounds.bottom && bounds.bottom > viewportBounds.top;
+    });
+    const categoryId = visibleSection?.dataset.categoryId;
+    if (!categoryId || categoryId === activeCategoryId) return;
+    setHomeView("category");
     updateWorkspace((next) => {
       next.activeCategoryId = categoryId;
     });
@@ -1009,8 +1026,6 @@ export function App({ runtime }: AppProps) {
 
   function focusSearchHit(hit: SearchResolution["hits"][number]) {
     if (!hit.categoryId) return;
-    setWorkspaceView("category");
-    categoryBoundaryIntentRef.current = undefined;
     const category = workspace!.categories.find(
       (item) => item.id === hit.categoryId,
     );
@@ -1036,7 +1051,7 @@ export function App({ runtime }: AppProps) {
   async function prepareNaturalLanguageCommand(value: string) {
     const requestId = ++commandRequestIdRef.current;
     setResolution(undefined);
-    setEngineOpen(false);
+    setSearchSuggestionsOpen(false);
     setCommandUi({
       status: "thinking",
       input: value,
@@ -1165,31 +1180,32 @@ export function App({ runtime }: AppProps) {
     }
   }
 
-  async function handleSearch(event: FormEvent) {
-    event.preventDefault();
-    const value = query.trim();
-    if (!value) {
-      searchInput.current?.focus();
-      return;
-    }
-    if (value.startsWith("/")) {
-      await prepareNaturalLanguageCommand(value);
-      return;
-    }
-    if (mode === "web") {
-      await runtime.openUrl(
-        `${activeEngine.queryUrl}${encodeURIComponent(value)}`,
-        settings.openInNewTab,
-      );
+  async function runLocalSearch(value: string) {
+    const normalized = value.trim();
+    if (!normalized) return;
+    setSearchSuggestionsOpen(false);
+    if (normalized.startsWith("/")) {
+      await prepareNaturalLanguageCommand(normalized);
       return;
     }
     const result = await resolveSmartSearch(
-      value,
+      normalized,
       bookmarks,
       workspace!,
       settings,
     );
     setResolution(result);
+  }
+
+  async function handleSearch(event: FormEvent) {
+    event.preventDefault();
+    const value = query.trim();
+    if (!value) {
+      searchInput.current?.focus();
+      setSearchSuggestionsOpen(true);
+      return;
+    }
+    await runLocalSearch(value);
   }
 
   async function handleSaveBookmark(draft: BookmarkDraft) {
@@ -1571,7 +1587,6 @@ export function App({ runtime }: AppProps) {
       next.categories.push(category);
       next.activeCategoryId = category.id;
     });
-    setWorkspaceView("category");
     setCategoryEditor(undefined);
     window.requestAnimationFrame(() => {
       findCategorySection(appShellRef.current, category.id)?.scrollIntoView({
@@ -2085,18 +2100,115 @@ export function App({ runtime }: AppProps) {
     setToast("已恢复 AI 整理前布局");
   }
 
+  const settingsWorkspace = (
+    <SettingsPanel
+      embedded
+      embeddedNavigation
+      settings={settings}
+      initialSection={settingsInitialSection}
+      bookmarks={bookmarks}
+      workspace={workspace}
+      jobs={jobs}
+      cloudState={cloudState}
+      backgroundAssets={backgroundAssets}
+      bookmarkImportSummary={bookmarkImportSummary}
+      bookmarkImportBusy={bookmarkImportBusy}
+      onSave={saveAppSettings}
+      onStartTagging={startTagging}
+      onUndoAiOrganization={restoreLayoutBeforeAiOrganization}
+      onCancelJob={async (id) => {
+        await cancelJob(id);
+        await refreshJobs();
+      }}
+      onRetryJob={async (id) => {
+        await retryJob(id);
+        await runtime.notifyBackground();
+        if (runtime.kind === "preview") void runNextJob();
+        await refreshJobs();
+      }}
+      onExportBackup={async () => {
+        downloadBackup(await makeCurrentBackup());
+      }}
+      onRestoreBackup={async (file) => applyFullBackup(await file.text())}
+      onGoogleLogin={async (apiBaseUrl) => {
+        const cloudSettings = await configureCloudEndpoint(apiBaseUrl);
+        const next = await signInWithGoogle(cloudSettings.cloudApiBaseUrl);
+        setCloudState(next);
+      }}
+      onCloudLogout={async (apiBaseUrl) => {
+        await signOutCloud(apiBaseUrl);
+        setCloudState({ revision: 0 });
+      }}
+      onCloudUpload={async (apiBaseUrl, recoveryPassword, options) => {
+        const cloudSettings = await configureCloudEndpoint(apiBaseUrl);
+        const next = await uploadCloudBackup(
+          cloudSettings.cloudApiBaseUrl,
+          await makeCurrentBackup(cloudSettings),
+          recoveryPassword,
+          options,
+        );
+        setCloudState(next);
+      }}
+      onCloudRestore={async (apiBaseUrl, recoveryPassword) => {
+        const cloudSettings = await configureCloudEndpoint(apiBaseUrl);
+        const backup = await downloadCloudBackup(
+          cloudSettings.cloudApiBaseUrl,
+          recoveryPassword,
+        );
+        const result = await applyFullBackup(backup);
+        setCloudState(await loadCloudState());
+        return result;
+      }}
+      onDeleteCloudBackup={async (apiBaseUrl) => {
+        const cloudSettings = await configureCloudEndpoint(apiBaseUrl);
+        setCloudState(await deleteCloudBackup(cloudSettings.cloudApiBaseUrl));
+      }}
+      onDeleteCloudAccount={async (apiBaseUrl) => {
+        const cloudSettings = await configureCloudEndpoint(apiBaseUrl);
+        await deleteCloudAccount(cloudSettings.cloudApiBaseUrl);
+        setCloudState({ revision: 0 });
+      }}
+      onApplyBackground={saveBackgroundPreferences}
+      onUploadBackground={async (file) => {
+        const id = await importBackgroundFile(file);
+        const assets = await refreshBackgroundLibrary(settings.cloudApiBaseUrl);
+        await saveBackgroundPreferences({
+          ...settings.background,
+          currentAssetId: id,
+          playlistIds: [...new Set([...settings.background.playlistIds, id])],
+          lastRotatedAt: Date.now(),
+        }, assets);
+      }}
+      onDeleteBackground={async (assetId) => {
+        await deleteLocalBackground(assetId);
+        const assets = await refreshBackgroundLibrary(settings.cloudApiBaseUrl);
+        await saveBackgroundPreferences(settings.background, assets);
+      }}
+      onRefreshBackgrounds={async () => {
+        const cloudSettings = await configureCloudEndpoint(settings.cloudApiBaseUrl);
+        await refreshBackgroundLibrary(cloudSettings.cloudApiBaseUrl);
+      }}
+      onOpenHealthBookmark={(url) => runtime.openUrl(url, settings.openInNewTab)}
+      onUpdateHealthBookmarkUrls={updateHealthBookmarkUrls}
+      onDeleteHealthBookmarks={deleteHealthBookmarks}
+      onMergeHealthDuplicates={mergeHealthDuplicates}
+      onRestoreHealthSnapshot={restoreHealthSnapshot}
+      onRefreshChromeBookmarks={manuallyRefreshChromeBookmarks}
+    />
+  );
+
   return (
     <I18nProvider language={settings.language}>
     <main
-      className="app-shell"
+      className={`app-shell directory-shell${showCustomBackground ? " has-custom-background" : ""}`}
       ref={appShellRef}
       onContextMenu={(event) => event.preventDefault()}
     >
-      <BackgroundLayers
+      {showCustomBackground && <BackgroundLayers
         url={currentBackground.url}
         overlayOpacity={settings.background.overlayOpacity}
         blur={settings.background.blur}
-      />
+      />}
 
       <DndContext
         sensors={sensors}
@@ -2113,64 +2225,118 @@ export function App({ runtime }: AppProps) {
           resetBookmarkDropState();
         }}
       >
+      <DirectorySidebar
+        categories={homeView === "history" ? HISTORY_TAXONOMY : visibleCategories}
+        counts={homeView === "history" ? historyFacetCounts : undefined}
+        activeCategoryId={homeView === "history" ? historyCategoryIds[0] : homeView === "collection" ? marketplaceFilters.categoryIds[0] : activeCategoryId}
+        activeGroupId={homeView === "history" ? historyGroupIds[0] : homeView === "collection" ? marketplaceFilters.groupIds[0] : undefined}
+        view={homeView}
+        onHome={() => {
+          setResolution(undefined);
+          setHomeView("home");
+          setMarketplaceFilters({ categoryIds: [], groupIds: [], types: [], usage: [], projects: [] });
+          categoryViewportRef.current?.scrollTo?.({ top: 0, behavior: "smooth" });
+        }}
+        onCollection={() => {
+          setResolution(undefined);
+          setHomeView("collection");
+          setMarketplaceFilters({ categoryIds: [], groupIds: [], types: [], usage: [], projects: [] });
+          window.requestAnimationFrame(() => {
+            categoryViewportRef.current?.scrollTo?.({ top: 0, behavior: "smooth" });
+          });
+        }}
+        onCategory={(categoryId) => {
+          if (homeView === "history") {
+            setHistoryCategoryIds((current) => current.includes(categoryId) ? [] : [categoryId]);
+            setHistoryGroupIds([]);
+            return;
+          }
+          if (homeView === "collection") {
+            setMarketplaceFilters((current) => ({
+              ...current,
+              categoryIds: current.categoryIds.includes(categoryId) ? [] : [categoryId],
+              groupIds: [],
+            }));
+            return;
+          }
+          scrollToCategory(categoryId);
+        }}
+        onGroup={(categoryId, groupId) => {
+          if (homeView === "history") {
+            setHistoryCategoryIds([categoryId]);
+            setHistoryGroupIds((current) => current.includes(groupId) ? [] : [groupId]);
+            return;
+          }
+          if (homeView === "collection") {
+            setMarketplaceFilters((current) => ({
+              ...current,
+              categoryIds: [categoryId],
+              groupIds: current.groupIds.includes(groupId) ? [] : [groupId],
+            }));
+            return;
+          }
+          const category = visibleCategories.find((item) => item.id === categoryId);
+          const group = category?.groups.find((item) => item.id === groupId);
+          if (category && group) {
+            scrollToCategory(categoryId);
+            setExpandedGroup({ categoryId, groupId });
+          }
+        }}
+        onHistory={() => {
+          setResolution(undefined);
+          setHistoryCategoryIds([]);
+          setHistoryGroupIds([]);
+          setHomeView("history");
+          window.requestAnimationFrame(() => categoryViewportRef.current?.scrollTo?.({ top: 0 }));
+        }}
+        onSearch={() => {
+          setResolution(undefined);
+          setHomeView("search");
+          window.requestAnimationFrame(() => {
+            categoryViewportRef.current?.scrollTo?.({ top: 0 });
+            searchInput.current?.focus();
+          });
+        }}
+        onOpen={openSettings}
+        onSetHomepage={() => {
+          setHomeView("home");
+          setMarketplaceFilters({ categoryIds: [], groupIds: [], types: [], usage: [], projects: [] });
+          categoryViewportRef.current?.scrollTo?.({ top: 0, behavior: "smooth" });
+          setToast("Ai Hub 首页已设为默认打开页面");
+        }}
+        onCategoryContext={(event, categoryId) => {
+          if (homeView === "history") return;
+          event.preventDefault();
+          event.stopPropagation();
+          setCategoryContext({ categoryId, x: event.clientX, y: event.clientY });
+        }}
+        onAddCategory={() => {
+          const usedIcons = new Set(workspace.categories.map((category) => category.icon));
+          setCategoryEditor({ initialName: "", initialIcon: CATEGORY_ICON_OPTIONS.find((option) => !usedIcons.has(option.value))?.value ?? "bookmark" });
+        }}
+      />
       <section
-        className={`workspace-frame${settings.screenDisplay.showTime ? " has-home-time" : ""}${settings.screenDisplay.showDailyQuote ? " has-daily-quote" : ""}`}
+        className={`workspace-frame view-${homeView}${settings.screenDisplay.showTime && homeView !== "history" ? " has-home-time" : ""}${homeView === "collection" || homeView === "category" || homeView === "history" ? " has-category-panel" : ""}`}
       >
-        {settings.screenDisplay.showTime && (
+        {settings.screenDisplay.showTime && homeView !== "history" && (
           <HomeClock date={now} preferences={settings.screenDisplay} />
         )}
+        {homeView !== "history" && (
         <div className="search-area">
           <form
             className={`search-bar${commandMode ? " command-mode" : ""}`}
             onSubmit={handleSearch}
           >
-          <div className="engine-control">
-            <button
-              type="button"
-              className="engine-button"
-              onClick={(event) => {
-                event.stopPropagation();
-                setEngineOpen((value) => !value);
-              }}
-              aria-expanded={engineOpen}
-            >
-              <span className={`engine-mark engine-${activeEngine.id}`}>
-                <EngineLogo engineId={activeEngine.id} size={21} />
-              </span>
-              <CaretDown size={15} />
-            </button>
-            {engineOpen && (
-              <div
-                className="engine-menu glass-menu"
-                onClick={(event) => event.stopPropagation()}
-              >
-                {SEARCH_ENGINES.map((engine) => (
-                  <button
-                    type="button"
-                    key={engine.id}
-                    onClick={() => {
-                      setSettings((current) => ({
-                        ...current,
-                        engineId: engine.id,
-                      }));
-                      void saveSettings({ ...settings, engineId: engine.id });
-                      setEngineOpen(false);
-                    }}
-                  >
-                    <span className={`engine-mark engine-${engine.id}`}>
-                      <EngineLogo engineId={engine.id} size={18} />
-                    </span>
-                    <span>{engine.name}</span>
-                    {engine.id === activeEngine.id && <Check size={16} />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
+          <span className="local-ai-search-mark" aria-hidden="true"><Sparkle size={18} weight="fill" /></span>
           <span className="search-divider" />
           <input
+            type="text"
             ref={searchInput}
             value={query}
+            onFocus={() => {
+              if (!commandMode) setSearchSuggestionsOpen(true);
+            }}
+            onBlur={() => window.setTimeout(() => setSearchSuggestionsOpen(false), 100)}
             onKeyDown={(event) => {
               if (event.key === "Enter" || event.key === "ENTER") {
                 event.preventDefault();
@@ -2180,6 +2346,7 @@ export function App({ runtime }: AppProps) {
             onChange={(event) => {
               const nextQuery = event.target.value;
               setQuery(nextQuery);
+              setSearchSuggestionsOpen(!nextQuery.trimStart().startsWith("/"));
               if (!nextQuery) setResolution(undefined);
               if (commandUi && commandUi.input !== nextQuery) {
                 commandRequestIdRef.current += 1;
@@ -2189,44 +2356,48 @@ export function App({ runtime }: AppProps) {
             placeholder={
               commandMode
                 ? t("用自然语言描述要整理的书签，Enter 后先生成执行计划")
-                : mode === "web"
-                ? t("搜索网页或全部书签")
-                : t("搜索全部书签，例如：找一下做域名分析的网站")
+                : t("AI 搜索本地收藏网址，例如：找一下做域名分析的网站")
             }
             aria-label={
               commandMode
                 ? t("输入自然语言命令")
-                : mode === "web"
-                  ? t("搜索网页")
-                  : t("搜索全部书签")
+                : t("AI 搜索本地网址")
             }
           />
-          {commandMode ? (
+          <button type="submit" className="search-submit-button" aria-label={t("搜索")}>
+            <MagnifyingGlass size={17} weight="bold" />
+            <span>{t("搜索")}</span>
+          </button>
+          {commandMode && (
             <span className="command-mode-badge">
               <Sparkle size={15} weight="fill" /> {t("AI 命令")}
             </span>
-          ) : (
-          <div className="mode-switch" aria-label={t("搜索模式")}>
-            <button
-              type="button"
-              className={mode === "web" ? "active" : ""}
-              onClick={() => {
-                setMode("web");
-                setResolution(undefined);
-              }}
-            >
-              Web
-            </button>
-            <button
-              type="button"
-              className={mode === "bookmarks" ? "active" : ""}
-              onClick={() => setMode("bookmarks")}
-            >
-              Bookmarks
-            </button>
-          </div>
           )}
           </form>
+
+          {searchSuggestionsOpen && !commandMode && !commandUi && (
+            <div className="local-search-suggestions" role="listbox" aria-label="本地网址搜索建议">
+              <header><Sparkle size={14} weight="fill" /><span>试试搜索这些本地网址关键词</span></header>
+              {localSearchSuggestions.map((suggestion, index) => (
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected="false"
+                  key={suggestion}
+                  onMouseDown={(event) => {
+                    event.preventDefault();
+                    setQuery(suggestion);
+                    setSearchSuggestionsOpen(false);
+                    void runLocalSearch(suggestion);
+                  }}
+                >
+                  <small>{String(index + 1).padStart(2, "0")}</small>
+                  <span>{suggestion}</span>
+                  <MagnifyingGlass size={14} />
+                </button>
+              ))}
+            </div>
+          )}
 
           {commandMode && query.trim() === "/" && !commandUi && (
             <CommandSuggestions
@@ -2273,13 +2444,13 @@ export function App({ runtime }: AppProps) {
             />
           )}
 
-          {mode === "bookmarks" && resolution && !commandUi && (
+          {resolution && !commandUi && (
             <SearchFeedback
               resolution={resolution}
               workspace={workspace}
               onOpenAiSettings={() => {
                 setSettingsInitialSection("tagging");
-                setSettingsOpen(true);
+                setHomeView("settings");
               }}
               onFocus={(hit) => {
                 focusSearchHit(hit);
@@ -2288,108 +2459,145 @@ export function App({ runtime }: AppProps) {
             />
           )}
         </div>
+        )}
 
         <div
           className="workspace-scroll-region"
           ref={categoryViewportRef}
-          onWheel={handleCategoryViewportWheel}
+          onScroll={handleDirectoryScroll}
           aria-label={t("首页内容滚动区域")}
         >
-          {faviconProgress && faviconProgress.total > 0 && (
+          {showBookmarkImportResult &&
+            bookmarkImportSummary &&
+            runtime.kind === "chrome" &&
+            homeView !== "home" &&
+            homeView !== "history" &&
+            homeView !== "settings" && (
+              <BookmarkImportStatus
+                summary={bookmarkImportSummary}
+                changes={bookmarkSyncChanges}
+                busy={bookmarkImportBusy}
+                onRefresh={manuallyRefreshChromeBookmarks}
+                onDismiss={() => setShowBookmarkImportResult(false)}
+              />
+            )}
+          {faviconProgress && faviconProgress.total > 0 && faviconProgress.status !== "complete" && (
             <FaviconLoadStatus
               progress={faviconProgress}
               onDismiss={dismissFaviconProgress}
             />
           )}
 
-          {showWidgetHome && (
-            <WidgetDashboard
-              preferences={settings.widgets}
-              healthPreferences={settings.bookmarkHealth}
-              now={now}
+          {homeView === "history" ? (
+            <HistoryPage
+              runtime={runtime}
               bookmarks={bookmarks}
-              workspace={workspace}
-              jobs={jobs}
-              dailyQuote={dailyQuote}
-              onOpen={(url) => void runtime.openUrl(url, true)}
-              onOpenBookmark={(url) =>
-                void runtime.openUrl(url, settings.openInNewTab)
-              }
-              onManage={() => {
-                setSettingsInitialSection("widgets");
-                setSettingsOpen(true);
-              }}
-              onOpenHealth={() => {
-                setSettingsInitialSection("health");
-                setSettingsOpen(true);
-              }}
+              categoryIds={historyCategoryIds}
+              groupIds={historyGroupIds}
+              onCategoryIdsChange={setHistoryCategoryIds}
+              onGroupIdsChange={setHistoryGroupIds}
+              onFacetCountsChange={setHistoryFacetCounts}
             />
-          )}
-
-          {!showWidgetHome && activeCategory && (
-            <div
-              className="category-stack"
-              aria-label={`${activeCategory.title}大分类`}
-            >
-              <section
-                className="category-content active"
-                data-category-section
-                data-category-id={activeCategory.id}
-                aria-label={activeCategory.title}
-                key={activeCategory.id}
-              >
-                <CategoryWorkspace
-                  category={activeCategory}
-                  dropPreview={bookmarkDropPreview}
-                  bookmarkMap={bookmarkMap}
+          ) : homeView === "settings" ? (
+            settingsWorkspace
+          ) : (
+            <div className="directory-home" aria-label="网址目录">
+              {homeView === "home" ? (
+                <>
+                  <PersonalDirectoryHome
+                    frequentItems={deepUsageBookmarks}
+                    categories={visibleCategories}
+                    bookmarks={bookmarks}
+                    runtime={runtime}
+                    openInNewTab={settings.openInNewTab}
+                    onCategory={scrollToCategory}
+                    action={runtime.kind === "chrome" ? (
+                    <button
+                      type="button"
+                      className="home-sync-action"
+                      disabled={bookmarkImportBusy}
+                      onClick={() => void manuallyRefreshChromeBookmarks()}
+                      aria-label="同步 Chrome 书签"
+                    >
+                      <ArrowCounterClockwise size={16} className={bookmarkImportBusy ? "is-spinning" : undefined} />
+                      {bookmarkImportBusy ? "同步中…" : "同步书签"}
+                    </button>
+                  ) : undefined}
+                  />
+                  {homeView === "home" && showBookmarkImportResult && bookmarkImportSummary && runtime.kind === "chrome" && (
+                    <BookmarkImportStatus
+                      summary={bookmarkImportSummary}
+                      changes={bookmarkSyncChanges}
+                      busy={bookmarkImportBusy}
+                      onRefresh={manuallyRefreshChromeBookmarks}
+                      onDismiss={() => setShowBookmarkImportResult(false)}
+                    />
+                  )}
+                </>
+              ) : homeView === "search" ? (
+                <UnifiedSearchWorkspace
+                  query={query}
+                  bookmarks={bookmarks}
+                  history={historyEntries}
                   runtime={runtime}
-                  highlightIds={highlightIds}
-                  onAddLoose={() =>
-                    setBookmarkModal({
-                      categoryId: activeCategory.id,
-                    })
-                  }
-                  onAddToGroup={(group) =>
-                    setBookmarkModal({
-                      categoryId: activeCategory.id,
-                      groupId: group.id,
-                    })
-                  }
-                  onOpenGroup={(group) =>
-                    setExpandedGroup({
-                      categoryId: activeCategory.id,
-                      groupId: group.id,
-                    })
-                  }
-                  onEditGroup={(group) =>
-                    setTextModal({
-                      kind: "rename-group",
-                      initialValue: group.title,
-                      categoryId: activeCategory.id,
-                      groupId: group.id,
-                    })
-                  }
-                  onDeleteGroup={(group) =>
-                    deleteGroup(activeCategory.id, group)
-                  }
-                  onOpen={(bookmark, newTab) =>
-                    void runtime.openUrl(
-                      bookmark.url,
-                      newTab || settings.openInNewTab,
-                    )
-                  }
-                  onContext={(event, bookmark, groupId) => {
-                    event.preventDefault();
-                    setContext({
-                      bookmark,
-                      x: event.clientX,
-                      y: event.clientY,
-                      categoryId: activeCategory.id,
-                      groupId,
-                    });
-                  }}
+                  openInNewTab={settings.openInNewTab}
                 />
-              </section>
+              ) : homeView === "collection" ? (
+                <BookmarkMarketplace
+                    items={marketplaceItems}
+                    categories={visibleCategories}
+                    filters={marketplaceFilters}
+                    sort={marketplaceSort}
+                    runtime={runtime}
+                    openInNewTab={settings.openInNewTab}
+                    onFiltersChange={setMarketplaceFilters}
+                    onSortChange={setMarketplaceSort}
+                  />
+              ) : (
+                <>
+                  <FrequentWorkspace
+                    bookmarks={frequentBookmarks}
+                    runtime={runtime}
+                    openInNewTab={settings.openInNewTab}
+                  />
+                  <div className="category-stack" aria-label="当前书签分类">
+                {activeCategory && (
+                  <section
+                    className="category-content active"
+                    data-category-section
+                    data-category-id={activeCategory.id}
+                    aria-label={activeCategory.title}
+                    key={activeCategory.id}
+                  >
+                    <header className="directory-section-header">
+                      <span><CategoryGlyph name={activeCategory.icon} size={20} /></span>
+                      <div>
+                        <h2>{displayCategoryTitle(activeCategory)}</h2>
+                        <p>{getCategoryBookmarkIds(activeCategory).length} 个网址</p>
+                      </div>
+                    </header>
+                    <CategoryWorkspace
+                      category={activeCategory}
+                      dropPreview={bookmarkDropPreview}
+                      bookmarkMap={bookmarkMap}
+                      runtime={runtime}
+                      highlightIds={highlightIds}
+                      onAddLoose={() => setBookmarkModal({ categoryId: activeCategory.id })}
+                      onAddToGroup={(group) => setBookmarkModal({ categoryId: activeCategory.id, groupId: group.id })}
+                      onOpenGroup={(group) => setExpandedGroup({ categoryId: activeCategory.id, groupId: group.id })}
+                      onEditGroup={(group) => setTextModal({ kind: "rename-group", initialValue: group.title, categoryId: activeCategory.id, groupId: group.id })}
+                      onDeleteGroup={(group) => deleteGroup(activeCategory.id, group)}
+                      onOpen={(bookmark, newTab) => void runtime.openUrl(bookmark.url, newTab || settings.openInNewTab)}
+                      onContext={(event, bookmark, groupId) => {
+                        event.preventDefault();
+                        setContext({ bookmark, x: event.clientX, y: event.clientY, categoryId: activeCategory.id, groupId });
+                      }}
+                    />
+                  </section>
+                )}
+                  </div>
+                </>
+              )}
             </div>
           )}
         </div>
@@ -2447,103 +2655,6 @@ export function App({ runtime }: AppProps) {
         );
       })()}
 
-      <SortableContext
-        items={visibleCategories.map((category) => category.id)}
-        strategy={verticalListSortingStrategy}
-      >
-        <div
-          className={`category-rail-reveal${settings.screenDisplay.alwaysShowCategoryRail ? " is-pinned" : " auto-hide"}`}
-          onMouseLeave={() => setCategoryHoverLabel(undefined)}
-        >
-          <nav className="category-rail" aria-label={t("大分类")}>
-            {settings.widgets.enabled && (
-              <>
-                <button
-                  type="button"
-                  className={`rail-category rail-widget-home${showWidgetHome ? " active" : ""}`}
-                  data-widget-home
-                  aria-current={showWidgetHome ? "true" : undefined}
-                  aria-label={t("小部件中心")}
-                  onClick={showWidgetsHome}
-                  onMouseEnter={(event) => {
-                    const bounds = event.currentTarget.getBoundingClientRect();
-                    setCategoryHoverLabel({
-                      title: t("小部件中心"),
-                      top: bounds.top + bounds.height / 2,
-                      right: window.innerWidth - bounds.left + 10,
-                    });
-                  }}
-                  onMouseLeave={() => setCategoryHoverLabel(undefined)}
-                  onFocus={(event) => {
-                    const bounds = event.currentTarget.getBoundingClientRect();
-                    setCategoryHoverLabel({
-                      title: t("小部件中心"),
-                      top: bounds.top + bounds.height / 2,
-                      right: window.innerWidth - bounds.left + 10,
-                    });
-                  }}
-                  onBlur={() => setCategoryHoverLabel(undefined)}
-                >
-                  <SquaresFour size={25} weight="light" />
-                </button>
-                <span className="rail-widget-divider" />
-              </>
-            )}
-            <div className="rail-categories">
-              {visibleCategories.map((category) => (
-                <SortableCategory
-                  key={category.id}
-                  category={category}
-                  active={!showWidgetHome && category.id === activeCategoryId}
-                  onClick={() => scrollToCategory(category.id)}
-                  onHover={setCategoryHoverLabel}
-                  onContext={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    setContext(undefined);
-                    setCategoryContext({
-                      categoryId: category.id,
-                      x: event.clientX,
-                      y: event.clientY,
-                    });
-                  }}
-                />
-              ))}
-            </div>
-            <span className="rail-divider" />
-            <button
-              className="rail-add"
-              onClick={() => {
-                const usedIcons = new Set(
-                  workspace.categories.map((category) => category.icon),
-                );
-                setCategoryEditor({
-                  initialName: "",
-                  initialIcon:
-                    CATEGORY_ICON_OPTIONS.find(
-                      (option) => !usedIcons.has(option.value),
-                    )?.value ?? "bookmark",
-                });
-              }}
-              aria-label={t("新增大分类")}
-            >
-              <PlusCircle size={38} weight="light" />
-            </button>
-          </nav>
-        </div>
-      </SortableContext>
-      {categoryHoverLabel && (
-        <div
-          className="rail-category-tooltip"
-          style={{
-            top: categoryHoverLabel.top,
-            right: categoryHoverLabel.right,
-          }}
-          aria-hidden="true"
-        >
-          {categoryHoverLabel.title}
-        </div>
-      )}
       <DragOverlay dropAnimation={null}>
         {draggedBookmark ? (
           <div className="bookmark-tile drag-overlay">
@@ -2584,24 +2695,6 @@ export function App({ runtime }: AppProps) {
         ) : null}
       </DragOverlay>
       </DndContext>
-
-      {settings.screenDisplay.showDailyQuote && (
-        <figure className="daily-classic-quote">
-          <blockquote>“{dailyQuote.text}”</blockquote>
-          <figcaption>{dailyQuote.source}</figcaption>
-        </figure>
-      )}
-
-      <button
-        className="settings-button"
-        onClick={() => {
-          setSettingsInitialSection("tagging");
-          setSettingsOpen(true);
-        }}
-        aria-label={t("设置")}
-      >
-        <GearSix size={26} weight="light" />
-      </button>
 
       {context && (
         <BookmarkContextMenu
@@ -2737,7 +2830,7 @@ export function App({ runtime }: AppProps) {
 
       {settingsOpen && (
         <Modal
-          title={t("SmartAINewTab 设置")}
+          title="Ai Hub 设置"
           wide
           variant="settings"
           onClose={() => setSettingsOpen(false)}
@@ -2856,65 +2949,6 @@ export function App({ runtime }: AppProps) {
       {toast && <div className="toast">{toast}</div>}
     </main>
     </I18nProvider>
-  );
-}
-
-interface SortableCategoryProps {
-  category: BookmarkCategory;
-  active: boolean;
-  onClick(): void;
-  onHover(label: CategoryHoverLabel | undefined): void;
-  onContext(event: ReactMouseEvent<HTMLButtonElement>): void;
-}
-
-function SortableCategory({
-  category,
-  active,
-  onClick,
-  onHover,
-  onContext,
-}: SortableCategoryProps) {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({
-      id: category.id,
-      data: { type: "category", categoryId: category.id },
-    });
-  return (
-    <button
-      ref={setNodeRef}
-      style={{
-        transform: CSS.Transform.toString(transform),
-        transition,
-      }}
-      className={`rail-category${active ? " active" : ""}${isDragging ? " dragging" : ""}`}
-      data-rail-category-id={category.id}
-      aria-current={active ? "true" : undefined}
-      onClick={onClick}
-      onContextMenu={onContext}
-      onMouseEnter={(event) => {
-        const bounds = event.currentTarget.getBoundingClientRect();
-        onHover({
-          title: category.title,
-          top: bounds.top + bounds.height / 2,
-          right: window.innerWidth - bounds.left + 10,
-        });
-      }}
-      onMouseLeave={() => onHover(undefined)}
-      onFocus={(event) => {
-        const bounds = event.currentTarget.getBoundingClientRect();
-        onHover({
-          title: category.title,
-          top: bounds.top + bounds.height / 2,
-          right: window.innerWidth - bounds.left + 10,
-        });
-      }}
-      onBlur={() => onHover(undefined)}
-      {...attributes}
-      {...listeners}
-      aria-label={`${category.title}（右键管理）`}
-    >
-      <CategoryGlyph name={category.icon} size={25} weight="light" />
-    </button>
   );
 }
 
@@ -3405,6 +3439,7 @@ function SortableBookmark({
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
       className={`bookmark-tile${highlighted ? " highlighted" : ""}${isDragging ? " dragging" : ""}${dropIntent ? ` drop-${dropIntent}` : ""}`}
+      aria-label={bookmark.title}
       data-bookmark-id={bookmark.id}
       onClick={(event) =>
         onOpen(bookmark, event.metaKey || event.ctrlKey || event.shiftKey)
@@ -3418,12 +3453,26 @@ function SortableBookmark({
       {...listeners}
     >
       <BookmarkIcon bookmark={bookmark} source={favicon} />
-      <span className="bookmark-title">{bookmark.title}</span>
+      <span className="bookmark-copy">
+        <span className="bookmark-title">{bookmark.title}</span>
+        <small className="bookmark-url-summary">{bookmarkUrlSummary(bookmark.url)}</small>
+      </span>
       {dropIntent === "group" && (
         <span className="bookmark-drop-hint">{t("松开创建分组")}</span>
       )}
     </button>
   );
+}
+
+function FrequentWorkspace({ bookmarks, runtime, openInNewTab }: {
+  bookmarks: BookmarkRecord[];
+  runtime: AppRuntime;
+  openInNewTab: boolean;
+}) {
+  return <section className="frequent-workspace" aria-label="我最常访问">
+    <header><span><Sparkle size={20} weight="fill" /></span><div><h1>我最常访问</h1><p>根据访问次数、最近访问和本机有效停留综合排序</p></div></header>
+    {bookmarks.length > 0 ? <div className="bookmark-grid frequent-grid">{bookmarks.slice(0, 16).map((bookmark) => <button key={bookmark.id} className="bookmark-tile" aria-label={bookmark.title} onClick={(event) => void runtime.openUrl(bookmark.url, event.ctrlKey || event.metaKey || event.shiftKey || openInNewTab)} onAuxClick={(event) => { if (event.button === 1) void runtime.openUrl(bookmark.url, true); }} title={`${bookmark.title}\n${bookmark.url}`}><BookmarkIcon bookmark={bookmark} source={runtime.faviconUrl(bookmark)} /><span className="bookmark-copy"><span className="bookmark-title">{bookmark.title}</span><small className="bookmark-url-summary">{bookmarkUrlSummary(bookmark.url)}</small></span></button>)}</div> : <div className="frequent-empty"><Sparkle size={34} weight="duotone" /><strong>还没有常访问书签</strong><span>访问一些已收藏的网站后，这里会自动出现最多 16 个网址。</span></div>}
+  </section>;
 }
 
 function CommandSuggestions({
@@ -3656,7 +3705,7 @@ function CommandInteractionPanel({
           <div className="command-plan-footer">
             {ready && plan.isMutation && (
               <div className="command-confirm-note">
-                只有点击确认后才会修改 SmartAINewTab 布局；执行前会保存可撤销快照，不会移动 Chrome 原生书签文件夹。
+                只有点击确认后才会修改 Ai Hub 布局；执行前会保存可撤销快照，不会移动 Chrome 原生书签文件夹。
               </div>
             )}
 
@@ -4236,33 +4285,8 @@ function BackgroundLayers({
       <div
         className="background-tint"
         aria-hidden="true"
-        style={{ background: `rgba(10, 30, 27, ${overlayOpacity / 100})` }}
+        style={{ background: `rgba(62, 45, 37, ${overlayOpacity / 100})` }}
       />
     </>
   );
-}
-
-function EngineLogo({
-  engineId,
-  size,
-}: {
-  engineId: AppSettings["engineId"];
-  size: number;
-}) {
-  if (engineId === "google") {
-    return (
-      <img
-        className="google-official-logo"
-        src={googleLogoUrl}
-        width={size}
-        height={size}
-        alt=""
-      />
-    );
-  }
-  if (engineId === "baidu") return <SiBaidu size={size} color="#4E6EF2" />;
-  if (engineId === "duckduckgo") {
-    return <SiDuckduckgo size={size} color="#DE5833" />;
-  }
-  return <GlobeSimple size={size} weight="bold" />;
 }

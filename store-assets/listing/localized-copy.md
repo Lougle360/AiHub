@@ -7,7 +7,7 @@ optional capability until production OAuth and cross-device restore acceptance a
 
 ### 名称
 
-`SmartAINewTab`
+`Ai Hub`
 
 ### 简短说明
 
@@ -15,7 +15,7 @@ optional capability until production OAuth and cross-device restore acceptance a
 
 ### 详细说明
 
-SmartAINewTab 把 Chrome 新标签页变成一个本地优先的书签工作台。搜索、整理和维护已有
+Ai Hub 把 Chrome 新标签页变成一个本地优先的书签工作台。搜索、整理和维护已有
 书签时，Chrome 原生书签始终是事实来源。
 
 主要功能：
@@ -38,7 +38,7 @@ SmartAINewTab 把 Chrome 新标签页变成一个本地优先的书签工作台�
 
 ### Name
 
-`SmartAINewTab`
+`Ai Hub`
 
 ### Short description
 
@@ -46,7 +46,7 @@ SmartAINewTab 把 Chrome 新标签页变成一个本地优先的书签工作台�
 
 ### Detailed description
 
-SmartAINewTab turns Chrome's new tab page into a local-first workspace for your bookmarks. Search,
+Ai Hub turns Chrome's new tab page into a local-first workspace for your bookmarks. Search,
 organize, and maintain your existing collection while Chrome's native bookmarks remain the source
 of truth.
 
@@ -61,7 +61,7 @@ Key features:
 - Customize backgrounds, clocks, and widgets.
 
 No account or AI setup is required for the new tab page, bookmark display, drag-and-drop, local
-search, or local backup. SmartAINewTab does not serve ads or sell user data. Website access is
+search, or local backup. Ai Hub does not serve ads or sell user data. Website access is
 requested at runtime only when you start a feature that needs it, and declining access does not
 break local features.
 
@@ -72,7 +72,7 @@ the store listing does not enable it by default.
 
 ### 名稱
 
-`SmartAINewTab`
+`Ai Hub`
 
 ### 簡短說明
 
@@ -80,7 +80,7 @@ the store listing does not enable it by default.
 
 ### 詳細說明
 
-SmartAINewTab 將 Chrome 新分頁變成以本機為優先的書籤工作台。搜尋、整理及維護既有
+Ai Hub 將 Chrome 新分頁變成以本機為優先的書籤工作台。搜尋、整理及維護既有
 書籤時，Chrome 原生書籤始終是事實來源。
 
 主要功能：
@@ -103,7 +103,7 @@ SmartAINewTab 將 Chrome 新分頁變成以本機為優先的書籤工作台。�
 
 ### 名前
 
-`SmartAINewTab`
+`Ai Hub`
 
 ### 短い説明
 
@@ -111,7 +111,7 @@ SmartAINewTab 將 Chrome 新分頁變成以本機為優先的書籤工作台。�
 
 ### 詳細説明
 
-SmartAINewTab は Chrome の新しいタブを、ローカル優先のブックマークワークスペースに
+Ai Hub は Chrome の新しいタブを、ローカル優先のブックマークワークスペースに
 変えます。検索、整理、メンテナンスを行っても、Chrome の標準ブックマークが常に
 正しい情報源として維持されます。
 
@@ -135,7 +135,7 @@ Web サイトへのアクセスは、必要な機能を開始した時だけ実�
 
 ### 이름
 
-`SmartAINewTab`
+`Ai Hub`
 
 ### 짧은 설명
 
@@ -143,7 +143,7 @@ Web サイトへのアクセスは、必要な機能を開始した時だけ実�
 
 ### 상세 설명
 
-SmartAINewTab은 Chrome 새 탭을 로컬 우선 북마크 작업 공간으로 바꿉니다. 검색, 정리,
+Ai Hub은 Chrome 새 탭을 로컬 우선 북마크 작업 공간으로 바꿉니다. 검색, 정리,
 유지 관리를 수행하는 동안 Chrome 기본 북마크는 계속 원본 데이터로 유지됩니다.
 
 주요 기능:

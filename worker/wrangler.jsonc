@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // Stable deployed resource identifiers retained across the SmartAINewTab product rename.
+  // Keep the deployed resource identifiers stable across the Ai Hub product rename.
   "name": "smart-new-tab-sync",
   "main": "src/index.ts",
   // Pinned to the newest workerd date supported by the current test runtime.

@@ -1,9 +1,9 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "SmartAINewTab Sync API",
+    "title": "Ai Hub Sync API",
     "version": "1.0.0",
-    "description": "Google account sessions and opaque R2 object storage for client-side encrypted SmartAINewTab backups. D1 stores vault metadata only."
+    "description": "Google account sessions and opaque R2 object storage for client-side encrypted Ai Hub backups. D1 stores vault metadata only."
   },
   "servers": [
     {

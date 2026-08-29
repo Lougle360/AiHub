@@ -1,8 +1,8 @@
 {
   "appName": {
-    "message": "SmartAINewTab"
+    "message": "Ai Hub"
   },
   "appDescription": {
-    "message": "An immersive, searchable Chrome new tab with optional AI organization."
+    "message": "Your personal AI workspace for bookmarks, browsing history, projects, and AI tools."
   }
 }

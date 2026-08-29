@@ -19,14 +19,16 @@ import {
   hasHostPermission,
 } from "@/services/hostPermissions";
 import { defineBackground } from "wxt/utils/define-background";
+import { startUsageTracking } from "@/services/usageTracking";
 
-// Stable alarm names prevent duplicate schedules after the SmartAINewTab rename.
+// Keep the legacy alarm names so Ai Hub does not create duplicate schedules.
 const ALARM_NAME = "smart-new-tab-ai-queue";
 const HEALTH_QUEUE_ALARM = "smart-new-tab-health-queue";
 const HEALTH_SCHEDULE_ALARM = "smart-new-tab-health-schedule";
 
 export default defineBackground(() => {
   void setTrustedStorageAccess().catch(() => undefined);
+  startUsageTracking();
 
   chrome.alarms.create(ALARM_NAME, { periodInMinutes: 1 });
   chrome.alarms.create(HEALTH_QUEUE_ALARM, { periodInMinutes: 1 });

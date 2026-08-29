@@ -1,4 +1,4 @@
-# SmartAINewTab Sync Worker
+# Ai Hub Sync Worker
 
 Cloudflare Workers + D1 + R2 后端，负责 Google OAuth、随机会话、客户端加密
 备份的版本化存储，以及公开背景图库的目录和图片分发。Worker 不参与 AI 标签生成，
@@ -58,7 +58,7 @@ npm run dev
 开发者模式下可从 `chrome://extensions` 读取扩展 ID；Chrome Web Store
 发布后使用商店分配的稳定 ID，并同步更新 Worker 允许列表。
 
-SmartAINewTab 的 Chrome 开发构建通过 `wxt.config.ts` 中的公开 Manifest key
+Ai Hub 的 Chrome 开发构建通过 `wxt.config.ts` 中的公开 Manifest key
 固定为扩展 ID `akbemgeeppcdocpjimlkbhfoambjigej`。使用 `npm run build:dev`
 生成可加载的 `.output/chrome-mv3-dev`；普通 `npm run build` 是不携带开发 key
 的生产构建，不能用它替代本地 OAuth 调试版本。Worker 当前同时保留旧开发 ID，

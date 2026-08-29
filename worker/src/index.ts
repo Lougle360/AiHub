@@ -208,7 +208,7 @@ async function listPublicBackgrounds(
       width: positiveMetadataNumber(metadata.width) ?? curated?.width,
       height: positiveMetadataNumber(metadata.height) ?? curated?.height,
       attribution:
-        metadata.attribution || "OpenAI ImageGen 为 SmartAINewTab 生成（2026-08-08）",
+        metadata.attribution || "OpenAI ImageGen 为 Ai Hub 生成（2026-08-08）",
       license: metadata.license || "Project-generated asset",
     }];
   });

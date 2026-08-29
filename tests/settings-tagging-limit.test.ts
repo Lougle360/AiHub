@@ -120,34 +120,6 @@ function taggingJob(status: AiJob["status"]): AiJob {
 describe("AI tagging task limit control", () => {
   afterEach(cleanup);
 
-  it("saves whether the right category rail stays visible", async () => {
-    const onSave = vi.fn(async () => true);
-    render(
-      createElement(SettingsPanel, {
-        ...settingsPanelProps(),
-        initialSection: "general",
-        onSave,
-      }),
-    );
-
-    const toggle = screen.getByRole("checkbox", {
-      name: /始终显示右侧一级分类/,
-    });
-    expect(toggle).toBeChecked();
-    fireEvent.click(toggle);
-    fireEvent.click(screen.getByRole("button", { name: "保存设置" }));
-
-    await waitFor(() =>
-      expect(onSave).toHaveBeenCalledWith(
-        expect.objectContaining({
-          screenDisplay: expect.objectContaining({
-            alwaysShowCategoryRail: false,
-          }),
-        }),
-      ),
-    );
-  });
-
   it("saves whether an empty unclassified category stays visible", async () => {
     const onSave = vi.fn(async () => true);
     render(

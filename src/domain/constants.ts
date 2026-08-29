@@ -1,6 +1,5 @@
 import type { AppSettings, SearchEngine } from "./types";
 import { DEFAULT_BOOKMARK_HEALTH_PREFERENCES } from "./bookmarkHealth";
-import { DEFAULT_WIDGET_PREFERENCES } from "./widgets";
 
 export const DEFAULT_CLOUD_API_BASE_URL =
   import.meta.env.WXT_CLOUD_API_BASE_URL?.trim() ?? "";
@@ -42,11 +41,10 @@ export const DEFAULT_SETTINGS: AppSettings = {
   autoTagNewBookmarks: false,
   autoOrganizeBookmarks: true,
   includeSummaries: false,
-  openInNewTab: false,
+  openInNewTab: true,
   bookmarkHealth: DEFAULT_BOOKMARK_HEALTH_PREFERENCES,
   screenDisplay: {
     showTime: true,
-    showDailyQuote: true,
     alwaysShowCategoryRail: true,
     showEmptyUncategorizedCategory: true,
     timeStyle: "minimal",
@@ -54,7 +52,6 @@ export const DEFAULT_SETTINGS: AppSettings = {
     showWeekday: true,
     showLunarDate: false,
   },
-  widgets: DEFAULT_WIDGET_PREFERENCES,
   background: {
     currentAssetId: "builtin:misty-mountains",
     rotationEnabled: false,

@@ -1,0 +1,912 @@
+/*
+ * 全站米白朱砂色彩系统。
+ * 本文件最后加载，用于收口历史主题中遗留的绿色、深绿色和冷灰界面。
+ * 网站 favicon 与品牌图标保留品牌自身颜色，不属于产品主题色。
+ */
+:root {
+  --mint: #c6533a;
+  --mint-strong: #a94330;
+  --glass: rgba(255, 253, 248, 0.92);
+  --glass-strong: rgba(255, 253, 248, 0.98);
+  --glass-border: #e5ddd1;
+  --muted: #746b63;
+  color: #302a26;
+  background: #f5f1e9;
+}
+
+body,
+#root {
+  background: #f5f1e9;
+}
+
+.directory-shell {
+  --directory-bg: #f5f1e9;
+  --directory-panel: #fffdf8;
+  --directory-card: #fffdf8;
+  --directory-card-hover: #fff9f2;
+  --directory-border: #e5ddd1;
+  --directory-muted: #746b63;
+  --directory-mint: #c6533a;
+  --mint: #c6533a;
+  --mint-strong: #a94330;
+  --glass: rgba(255, 253, 248, 0.94);
+  --glass-strong: #fffdf8;
+  --glass-border: #e5ddd1;
+  --muted: #746b63;
+  color: #302a26;
+  background-color: #f5f1e9;
+}
+
+.directory-shell .background-tint {
+  box-shadow: inset 0 0 180px rgba(62, 45, 37, 0.12), inset 0 -140px 160px rgba(82, 59, 47, 0.08);
+}
+
+.directory-shell .home-time,
+.directory-shell .home-time .clock-face {
+  color: #413832;
+  text-shadow: none;
+}
+
+.directory-shell .home-time .clock-seconds,
+.directory-shell .home-time .clock-details {
+  border-color: #d9cfc3;
+  color: #7f746b;
+}
+
+/* 状态色不再使用绿色：正常为暖棕，提醒为琥珀，错误为朱红。 */
+.directory-shell .deep-usage-grid > button > small.is-measured,
+.directory-shell .marketplace-local-badge,
+.directory-shell .history-local-badge,
+.directory-shell .marketplace-bookmark-meta small.project,
+.directory-shell .history-result-tags span.resource {
+  border-color: #dfd3c6;
+  color: #75675e;
+  background: #f4eee6;
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select.active,
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-branch.active .bookmark-sidebar-category-select {
+  border-color: transparent !important;
+  color: #9d3f2c !important;
+  background: #fbe9e2 !important;
+  outline-color: #c6533a;
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select.active span,
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-branch.active .bookmark-sidebar-category-select span {
+  color: inherit;
+}
+
+/* 新中式印记体系：方印标识二级栏目，细线与菱印标识三级栏目。 */
+.directory-shell .bookmark-sidebar-secondary {
+  --seal-red: #a84732;
+  --seal-red-soft: #f7e4dc;
+  --seal-ink: #4f463f;
+  --seal-muted: #80756c;
+  --seal-line: #d7c9bb;
+}
+
+.directory-shell .bookmark-sidebar-category-row {
+  min-height: 48px;
+  grid-template-columns: minmax(0, 1fr) 34px;
+  align-items: center;
+  padding: 2px 8px 2px 10px;
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select {
+  display: grid;
+  min-height: 44px;
+  grid-template-columns: 34px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 0 8px;
+  border-radius: 3px;
+  color: #473d37;
+  font-size: 16px;
+  font-weight: 620;
+  line-height: 1;
+  letter-spacing: 0.01em;
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select > span:nth-child(2) {
+  display: flex;
+  min-height: 30px;
+  align-items: center;
+  line-height: 1.25;
+}
+
+.directory-shell .bookmark-sidebar-category-glyph {
+  position: relative;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 4px 4px 5px 3px;
+  color: #766e67;
+  transition: color 150ms ease, border-color 150ms ease, background 150ms ease, transform 150ms ease;
+}
+
+.directory-shell .bookmark-sidebar-category-glyph > svg {
+  display: block;
+}
+
+.directory-shell .bookmark-sidebar-category-glyph::after {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0;
+  content: "";
+  transform: translate(11px, 11px);
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select:hover {
+  color: #302a26;
+  background: rgba(255, 253, 248, 0.72);
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select:hover .bookmark-sidebar-category-glyph {
+  color: var(--seal-red);
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select.active,
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-branch.active .bookmark-sidebar-category-select {
+  color: #963b29 !important;
+  background: #faeee8 !important;
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select.active .bookmark-sidebar-category-glyph,
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-branch.active .bookmark-sidebar-category-glyph {
+  border-color: #c97863;
+  color: #9d3f2c;
+  background: #f7ded4;
+  box-shadow: inset 0 0 0 2px rgba(255, 253, 248, 0.62);
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select.active .bookmark-sidebar-category-glyph::after,
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-branch.active .bookmark-sidebar-category-glyph::after {
+  opacity: 0.65;
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-toggle {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  place-items: center;
+  justify-self: end;
+  border-radius: 50%;
+  color: #8b8077;
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-toggle:hover {
+  color: var(--seal-red);
+  background: #f7e4dc;
+}
+
+.directory-shell .bookmark-sidebar-category-toggle svg.is-expanded {
+  transform: rotate(90deg);
+}
+
+.directory-shell .bookmark-sidebar-category-toggle-placeholder {
+  width: 30px;
+}
+
+.directory-shell .bookmark-sidebar-groups {
+  position: relative;
+  gap: 2px;
+  margin: 0 12px 10px 27px;
+  padding: 4px 0 5px 20px;
+  border-left: 1px solid var(--seal-line);
+}
+
+.directory-shell .bookmark-sidebar-groups::before {
+  position: absolute;
+  top: -2px;
+  left: -3px;
+  width: 5px;
+  height: 5px;
+  border: 1px solid #c9b9aa;
+  background: #f0e9de;
+  content: "";
+  transform: rotate(45deg);
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-groups button {
+  display: grid;
+  min-height: 38px;
+  grid-template-columns: 12px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 0 9px;
+  border-radius: 3px;
+  color: #574d46;
+  font-size: 14px;
+  font-weight: 560;
+  line-height: 1;
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-groups button > span {
+  display: flex;
+  min-height: 26px;
+  align-items: center;
+  line-height: 1.25;
+}
+
+.directory-shell .bookmark-sidebar-group-mark {
+  display: block;
+  width: 6px;
+  height: 6px;
+  align-self: center;
+  justify-self: center;
+  border: 1px solid #a99b8f;
+  background: #f0e9de;
+  transform: rotate(45deg);
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-category-select small,
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-groups button small {
+  align-self: center;
+  color: #796d64;
+  font-size: 11px;
+  font-weight: 560;
+  line-height: 1;
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-groups button:hover {
+  color: #302a26;
+  background: rgba(255, 253, 248, 0.78);
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-groups button:hover .bookmark-sidebar-group-mark,
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-groups button.active .bookmark-sidebar-group-mark {
+  border-color: var(--seal-red);
+  background: var(--seal-red);
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-groups button.active {
+  color: #963b29;
+  background: #faeee8;
+}
+
+.directory-shell .bookmark-sidebar-secondary .bookmark-sidebar-groups button.active::before {
+  display: none;
+}
+
+/* 分类页与分组卡片 */
+.directory-shell .view-category,
+.directory-shell .category-stack,
+.directory-shell .category-content,
+.directory-shell .category-board {
+  color: #302a26;
+}
+
+.directory-shell .category-header h2,
+.directory-shell .category-header strong,
+.directory-shell .directory-section-header,
+.directory-shell .directory-section-header h2,
+.directory-shell .frequent-workspace > header,
+.directory-shell .frequent-workspace h1,
+.directory-shell .group-tile,
+.directory-shell .bookmark-tile,
+.directory-shell .bookmark-title,
+.directory-shell .add-bookmark-tile {
+  color: #302a26;
+  text-shadow: none;
+}
+
+.directory-shell .directory-section-header > span,
+.directory-shell .frequent-workspace > header > span {
+  border-color: #edcabb;
+  color: #c6533a;
+  background: #fbe9e2;
+}
+
+.directory-shell .directory-section-header p,
+.directory-shell .frequent-workspace p {
+  color: #746b63;
+}
+
+.directory-shell .category-header p,
+.directory-shell .category-header small,
+.directory-shell .group-title,
+.directory-shell .group-meta {
+  color: #746b63;
+}
+
+.directory-shell .group-preview,
+.directory-shell .bookmark-icon,
+.directory-shell .add-bookmark-icon {
+  border-color: #ded4c8;
+  color: #a94330;
+  background: #fffdf8;
+  box-shadow: 0 7px 20px rgba(82, 59, 47, 0.08), inset 0 1px 0 #fff;
+}
+
+.directory-shell .group-tile:hover .group-preview,
+.directory-shell .group-tile:focus-visible .group-preview,
+.directory-shell .bookmark-tile:hover .bookmark-icon,
+.directory-shell .add-bookmark-tile:hover .add-bookmark-icon {
+  border-color: #d6a390;
+  background: #fffaf4;
+  box-shadow: 0 13px 28px rgba(82, 59, 47, 0.12), 0 0 0 2px rgba(198, 83, 58, 0.08);
+}
+
+.directory-shell .category-board.drop-active,
+.directory-shell .group-tile-wrap.drop-active .group-preview {
+  border-color: #c6533a;
+  background: #fbe9e2;
+  box-shadow: 0 0 0 4px rgba(198, 83, 58, 0.12);
+}
+
+.directory-shell .bookmark-tile.drop-before::before,
+.directory-shell .bookmark-tile.drop-after::before,
+.directory-shell .group-tile-wrap.drop-before::before,
+.directory-shell .group-tile-wrap.drop-after::before {
+  background: #c6533a;
+  box-shadow: 0 0 0 2px #fffdf8, 0 0 14px rgba(198, 83, 58, 0.34);
+}
+
+.directory-shell .bookmark-tile.drop-group .bookmark-icon,
+.directory-shell .bookmark-tile.highlighted .bookmark-icon {
+  border-color: #c6533a;
+  box-shadow: 0 0 0 4px rgba(198, 83, 58, 0.14), 0 16px 34px rgba(82, 59, 47, 0.14);
+}
+
+.directory-shell .bookmark-drop-hint,
+.directory-shell .group-count,
+.directory-shell .group-tile-menu-trigger {
+  border-color: #d8cabc;
+  color: #fffdf8;
+  background: #6b574d;
+  box-shadow: 0 8px 20px rgba(62, 45, 37, 0.2);
+}
+
+/* 搜索建议、引擎选择、右键菜单 */
+.directory-shell .glass-menu,
+.directory-shell .glass-menu.engine-menu,
+.directory-shell .search-feedback,
+.directory-shell .folder-menu,
+.directory-shell .context-menu {
+  border-color: #ded4c8;
+  color: #302a26;
+  background: rgba(255, 253, 248, 0.98);
+  box-shadow: 0 18px 42px rgba(62, 45, 37, 0.18);
+}
+
+.directory-shell .glass-menu button,
+.directory-shell .search-feedback button,
+.directory-shell .context-menu header strong {
+  color: #514740;
+}
+
+.directory-shell .glass-menu button:hover,
+.directory-shell .glass-menu button[aria-checked="true"],
+.directory-shell .search-feedback button:hover,
+.directory-shell .search-feedback button.active {
+  color: #9d3f2c;
+  background: #fbe9e2;
+}
+
+.directory-shell .context-menu header small,
+.directory-shell .search-feedback small,
+.directory-shell .search-feedback p {
+  color: #8f837a;
+}
+
+.directory-shell .menu-divider {
+  background: #e8dfd4;
+}
+
+.directory-shell .engine-button,
+.directory-shell .settings-button,
+.directory-shell .icon-button.subtle {
+  color: #756a62;
+}
+
+.directory-shell .engine-button:hover,
+.directory-shell .settings-button:hover,
+.directory-shell .icon-button.subtle:hover {
+  color: #9d3f2c;
+  background: #fbe9e2;
+}
+
+/* 通用弹窗与分组详情 */
+.directory-shell .modal-backdrop,
+.directory-shell .group-detail-backdrop,
+.directory-shell .health-confirm-backdrop,
+.directory-shell .cloud-conflict-backdrop {
+  color: #302a26;
+  background: rgba(62, 45, 37, 0.42);
+  backdrop-filter: blur(8px);
+}
+
+.directory-shell .modal-card,
+.directory-shell .modal-header,
+.directory-shell .health-confirm-dialog,
+.directory-shell .cloud-conflict-dialog {
+  border-color: #ded4c8;
+  color: #302a26;
+  background: #fffdf8;
+  box-shadow: 0 28px 80px rgba(62, 45, 37, 0.22);
+}
+
+.directory-shell .modal-header {
+  border-bottom: 1px solid #eee6dc;
+}
+
+.directory-shell .modal-form label > span,
+.directory-shell .field-grid label > span,
+.directory-shell .category-icon-fieldset legend,
+.directory-shell .confirm-copy p,
+.directory-shell .health-confirm-dialog p {
+  color: #746b63;
+}
+
+.directory-shell .modal-form input,
+.directory-shell .modal-form select,
+.directory-shell .field-grid input,
+.directory-shell .field-grid select,
+.directory-shell .category-icon-picker button,
+.directory-shell .health-confirm-preview {
+  border-color: #ded4c8;
+  color: #302a26;
+  background: #fffaf4;
+  color-scheme: light;
+}
+
+.directory-shell .modal-form input:focus,
+.directory-shell .modal-form select:focus,
+.directory-shell .field-grid input:focus,
+.directory-shell .field-grid select:focus {
+  border-color: #c6533a;
+  box-shadow: 0 0 0 3px rgba(198, 83, 58, 0.1);
+}
+
+.directory-shell .category-icon-picker button:hover,
+.directory-shell .category-icon-picker button.selected {
+  border-color: #d7a18f;
+  color: #9d3f2c;
+  background: #fbe9e2;
+}
+
+.directory-shell .group-detail-title,
+.directory-shell .group-detail-title small,
+.directory-shell .group-detail-close {
+  color: #fffdf8;
+}
+
+/* 设置中心：覆盖嵌入页和旧弹窗两种承载方式。 */
+.directory-shell .settings-content.embedded,
+.directory-shell .modal-card-settings,
+.directory-shell .modal-card-settings .settings-content,
+.directory-shell .settings-main,
+.directory-shell .settings-page-body {
+  color: #302a26;
+  background: #fffdf8;
+}
+
+.directory-shell .settings-embedded-tabs,
+.directory-shell .settings-page-header,
+.directory-shell .settings-content.embedded .settings-footer,
+.directory-shell .modal-header-settings,
+.directory-shell .modal-card-settings .settings-footer {
+  border-color: #e5ddd1;
+  color: #302a26;
+  background: #faf6ef;
+}
+
+.directory-shell .settings-embedded-tabs button,
+.directory-shell .settings-navigation button {
+  color: #746b63;
+}
+
+.directory-shell .settings-embedded-tabs button:hover,
+.directory-shell .settings-embedded-tabs button.is-active,
+.directory-shell .settings-navigation button:hover,
+.directory-shell .settings-navigation button.is-active {
+  color: #9d3f2c;
+  background: #fbe9e2;
+}
+
+.directory-shell .settings-embedded-tabs button.is-active {
+  border-bottom-color: #c6533a;
+}
+
+.directory-shell .settings-sidebar {
+  border-color: #e5ddd1;
+  background: #f4eee6;
+}
+
+.directory-shell .settings-page-header h2,
+.directory-shell .settings-heading h3,
+.directory-shell .settings-section strong,
+.directory-shell .settings-section label,
+.directory-shell .settings-footer {
+  color: #302a26;
+}
+
+.directory-shell .settings-page-header svg,
+.directory-shell .settings-heading > svg,
+.directory-shell .privacy-note > svg,
+.directory-shell .provider-summary svg,
+.directory-shell .settings-footer svg {
+  color: #c6533a;
+}
+
+.directory-shell .provider-summary {
+  border-color: #e5ddd1;
+  color: #302a26;
+  background: #faf6ef;
+}
+
+.directory-shell .provider-region,
+.directory-shell .provider-badge,
+.directory-shell .provider-summary span {
+  border-color: #e6c4b6;
+  color: #9d3f2c;
+  background: #fbe9e2;
+}
+
+.directory-shell .settings-page-header p,
+.directory-shell .settings-heading p,
+.directory-shell .settings-section p,
+.directory-shell .settings-section small,
+.directory-shell .settings-footer > span {
+  color: #746b63;
+}
+
+.directory-shell .settings-section,
+.directory-shell .settings-page-body .job-row,
+.directory-shell .provider-card,
+.directory-shell .settings-card,
+.directory-shell .compact-settings,
+.directory-shell .display-settings,
+.directory-shell .background-live-preview,
+.directory-shell .background-control-panel,
+.directory-shell .privacy-note {
+  border-color: #e5ddd1;
+}
+
+.directory-shell .settings-page-body .job-row,
+.directory-shell .provider-card,
+.directory-shell .settings-card,
+.directory-shell .background-control-panel,
+.directory-shell .privacy-note {
+  color: #302a26;
+  background: #faf6ef;
+}
+
+.directory-shell .settings-section input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.directory-shell .settings-section select,
+.directory-shell .settings-section textarea {
+  border-color: #dcd2c6;
+  color: #302a26;
+  background: #fffdf8;
+  color-scheme: light;
+}
+
+.directory-shell input[type="checkbox"],
+.directory-shell input[type="radio"],
+.directory-shell input[type="range"] {
+  accent-color: #c6533a;
+}
+
+.directory-shell .settings-section input[type="checkbox"]:checked,
+.directory-shell .settings-section input[type="radio"]:checked {
+  border-color: #c6533a;
+  background-color: #c6533a;
+}
+
+.directory-shell .settings-section input[type="range"] {
+  background-color: #e7ded4;
+}
+
+.directory-shell .primary-button,
+.directory-shell .access-retry {
+  border-color: #c6533a;
+  color: #fffdf8;
+  background: #c6533a;
+  box-shadow: none;
+}
+
+.directory-shell .search-submit-button {
+  border-color: #c6533a;
+}
+
+.directory-shell .primary-button:hover,
+.directory-shell .access-retry:hover {
+  border-color: #a94330;
+  background: #a94330;
+}
+
+.directory-shell .secondary-button,
+.directory-shell .text-button {
+  border-color: #d9cfc3;
+  color: #625851;
+  background: #fffdf8;
+}
+
+.directory-shell .secondary-button:hover,
+.directory-shell .text-button:hover {
+  border-color: #d7a18f;
+  color: #9d3f2c;
+  background: #fff8f1;
+}
+
+.directory-shell .switch-track,
+.directory-shell .progress-track,
+.directory-shell .health-progress {
+  background: #e7ded4;
+}
+
+.directory-shell input:checked + .switch-track,
+.directory-shell .switch-row input:checked + span,
+.directory-shell .progress-fill,
+.directory-shell .health-progress > span {
+  background: #c6533a;
+}
+
+/* 书签体检 */
+.directory-shell .health-metric,
+.directory-shell .health-scan-card,
+.directory-shell .health-automation-card,
+.directory-shell .health-results-card,
+.directory-shell .health-history,
+.directory-shell .health-record,
+.directory-shell .health-job,
+.directory-shell .health-live-console {
+  border-color: #e5ddd1;
+  color: #302a26;
+  background: #faf6ef;
+}
+
+.directory-shell .metric-mint,
+.directory-shell .health-card-icon,
+.directory-shell .health-message:not(.is-error),
+.directory-shell .status-dot {
+  border-color: #e6c4b6;
+  color: #a94330;
+  background: #fbe9e2;
+}
+
+.directory-shell .health-metric span,
+.directory-shell .health-record-copy small,
+.directory-shell .health-history small,
+.directory-shell .health-empty,
+.directory-shell .health-job-count,
+.directory-shell .health-results-heading .text-button {
+  color: #81766d;
+}
+
+.directory-shell .bookmark-health-settings {
+  color: #302a26;
+}
+
+.directory-shell .bookmark-health-settings span:not(.status-dot),
+.directory-shell .bookmark-health-settings label,
+.directory-shell .bookmark-health-settings p,
+.directory-shell .bookmark-health-settings small,
+.directory-shell .bookmark-health-settings summary {
+  color: #746b63;
+}
+
+.directory-shell .bookmark-health-settings .health-metric strong,
+.directory-shell .bookmark-health-settings .health-scan-copy strong,
+.directory-shell .bookmark-health-settings .health-results-heading strong,
+.directory-shell .bookmark-health-settings .health-record-copy strong {
+  color: #302a26;
+}
+
+.directory-shell .bookmark-health-settings .health-status-pill,
+.directory-shell .bookmark-health-settings .health-confidence,
+.directory-shell .bookmark-health-settings .health-result-tabs button {
+  color: #6c6058;
+}
+
+.directory-shell .bookmark-health-settings .health-empty svg,
+.directory-shell .bookmark-health-settings .health-record-icon,
+.directory-shell .bookmark-health-settings .health-job-state,
+.directory-shell .bookmark-health-settings .health-overview-run {
+  color: #a94330;
+}
+
+.directory-shell .health-result-tabs button,
+.directory-shell .health-status-pill,
+.directory-shell .health-confidence {
+  border-color: #dfd4c8;
+  color: #6c6058;
+  background: #f2ebe2;
+}
+
+.directory-shell .health-result-tabs button.active,
+.directory-shell .health-result-tabs button:hover {
+  border-color: #edcabb;
+  color: #9d3f2c;
+  background: #fbe9e2;
+}
+
+.directory-shell .health-result-tabs button.is-active,
+.directory-shell .health-result-tabs button.is-active span,
+.directory-shell .health-result-tabs button.active span {
+  border-color: #edcabb;
+  color: #9d3f2c;
+  background: #fbe9e2;
+}
+
+/* 背景设置工具栏和选择态沿用暖色 UI；背景缩略图本身保留原图色彩。 */
+.directory-shell .background-settings-workbench,
+.directory-shell .background-library-toolbar,
+.directory-shell .background-settings-workbench label,
+.directory-shell .background-settings-workbench p,
+.directory-shell .background-settings-workbench small,
+.directory-shell .background-settings-workbench span {
+  color: #746b63;
+}
+
+.directory-shell .background-settings-workbench strong,
+.directory-shell .background-settings-workbench h3 {
+  color: #302a26;
+}
+
+.directory-shell .background-playlist-toggle,
+.directory-shell .background-library-toolbar button {
+  border-color: #ded4c8;
+  color: #625851;
+  background: #fffdf8;
+}
+
+.directory-shell .background-playlist-toggle:hover,
+.directory-shell .background-playlist-toggle.is-active,
+.directory-shell .background-library-toolbar button:hover,
+.directory-shell .background-library-toolbar button.is-active {
+  border-color: #edcabb;
+  color: #9d3f2c;
+  background: #fbe9e2;
+}
+
+.directory-shell .background-thumbnail.is-selected {
+  border-color: #c6533a;
+  box-shadow: 0 0 0 3px rgba(198, 83, 58, 0.12);
+}
+
+.directory-shell .health-confirm-preview > div,
+.directory-shell .health-cookie-confirmation {
+  border-color: #e5ddd1;
+  color: #514740;
+  background: #faf6ef;
+}
+
+.directory-shell .health-confirm-close {
+  color: #746b63;
+}
+
+/* 导入提示与轻量反馈 */
+.directory-shell .bookmark-import-status,
+.directory-shell .bookmark-import-status.is-compact {
+  border-color: #e6c4b6;
+  color: #302a26;
+  background: #fff8f1;
+  box-shadow: 0 10px 28px rgba(82, 59, 47, 0.08);
+}
+
+.directory-shell .bookmark-import-emblem {
+  color: #c6533a;
+  background: #fbe9e2;
+}
+
+.directory-shell .bookmark-import-copy > strong,
+.directory-shell .bookmark-import-copy b {
+  color: #302a26;
+}
+
+.directory-shell .bookmark-import-copy p,
+.directory-shell .bookmark-import-copy .bookmark-import-changes,
+.directory-shell .bookmark-import-copy small {
+  color: #746b63;
+}
+
+.directory-shell .bookmark-import-refresh {
+  border-color: #e6c4b6;
+  color: #9d3f2c;
+  background: #fbe9e2;
+}
+
+.directory-shell .bookmark-import-dismiss {
+  color: #81766d;
+}
+
+.directory-shell .toast {
+  border-color: #6b574d;
+  color: #fffdf8;
+  background: #4b3b34;
+  box-shadow: 0 14px 34px rgba(62, 45, 37, 0.24);
+}
+
+/* 访问校验页不在 directory-shell 内，需要单独收口。 */
+.access-screen {
+  color: #302a26;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(198, 83, 58, 0.1), transparent 27%),
+    radial-gradient(circle at 84% 78%, rgba(176, 126, 89, 0.09), transparent 34%),
+    #f5f1e9;
+}
+
+.access-screen::before {
+  background-image:
+    linear-gradient(rgba(101, 78, 64, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(101, 78, 64, 0.05) 1px, transparent 1px);
+}
+
+.access-screen::after {
+  border-color: rgba(198, 83, 58, 0.1);
+  box-shadow: 0 0 0 74px rgba(198, 83, 58, 0.025), 0 0 0 148px rgba(176, 126, 89, 0.02);
+}
+
+.access-card {
+  border-color: #ded4c8;
+  color: #302a26;
+  background: rgba(255, 253, 248, 0.97);
+  box-shadow: 0 28px 80px rgba(62, 45, 37, 0.16), inset 0 1px #fff;
+}
+
+.access-card::after {
+  background: rgba(198, 83, 58, 0.055);
+}
+
+.access-mark.is-checking,
+.access-mark {
+  border-color: #edcabb;
+  color: #c6533a;
+  background: #fbe9e2;
+}
+
+.access-kicker {
+  color: #a94330;
+}
+
+.access-card h1,
+.access-account-comparison strong {
+  color: #302a26;
+}
+
+.access-card > p:not(.access-kicker),
+.access-account-comparison span {
+  color: #746b63;
+}
+
+.access-account-comparison,
+.access-warning {
+  border-color: #e5ddd1;
+  color: #625851;
+  background: #faf6ef;
+}
+
+.access-progress {
+  background: #eadfd3;
+}
+
+.access-progress i {
+  background: #c6533a;
+}
+
+.access-screen .access-retry {
+  border-color: #c6533a;
+  color: #fffdf8;
+  background: #c6533a;
+  box-shadow: none;
+}
+
+.access-screen .access-retry:hover {
+  border-color: #a94330;
+  color: #fffdf8;
+  background: #a94330;
+}
+
+/* 全站键盘焦点统一为朱砂，避免系统默认绿色轮廓。 */
+.directory-shell :focus-visible,
+.access-screen :focus-visible {
+  outline-color: #c6533a;
+}

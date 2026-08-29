@@ -26,7 +26,7 @@ const packageDocument = JSON.parse(
 const version = packageDocument.version;
 assertProductionVersion(version);
 const artifactDirectory = path.join(ARTIFACT_ROOT, version);
-const zipName = `SmartAINewTab-${version}-chrome-web-store.zip`;
+const zipName = `AiHub-${version}-chrome-web-store.zip`;
 const zipPath = path.join(artifactDirectory, zipName);
 
 assertSafeArtifactPath(artifactDirectory);
@@ -110,7 +110,7 @@ await Promise.all([
 
 const zipStats = await stat(zipPath);
 const report = {
-  product: "SmartAINewTab",
+  product: "Ai Hub",
   version,
   uploadPackage: zipName,
   uploadPackageBytes: zipStats.size,

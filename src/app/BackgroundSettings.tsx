@@ -152,14 +152,6 @@ export function BackgroundSettings({
               <i><Plus size={17} /></i>
             </div>
           </div>
-          <footer>
-            <span>{selected?.attribution ?? t("SmartAINewTab 背景")}</span>
-            {selected?.id === preferences.currentAssetId && (
-              <strong>
-                <Check size={14} weight="bold" /> {t("当前使用")}
-              </strong>
-            )}
-          </footer>
         </section>
 
         <section className="background-library-pane">
@@ -391,7 +383,7 @@ export function BackgroundSettings({
 function sourceLabelKey(source: BackgroundSource): TranslationKey {
   if (source === "upload") return "我的本地背景";
   if (source === "cloud") return "Cloudflare 精选图库";
-  return "SmartAINewTab 内置背景";
+  return "Ai Hub 内置背景";
 }
 
 function formatPreviewTime(date: Date): string {

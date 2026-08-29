@@ -9,10 +9,6 @@ import { DEFAULT_SETTINGS } from "@/domain/constants";
 import { normalizeBookmarkHealthPreferences } from "@/domain/bookmarkHealth";
 import { normalizeScreenDisplayPreferences } from "@/domain/timeDisplay";
 import {
-  DEFAULT_WIDGET_PREFERENCES,
-  normalizeWidgetPreferences,
-} from "@/domain/widgets";
-import {
   buildWorkspaceFromBookmarks,
   reconcileWorkspace,
 } from "@/domain/layout";
@@ -156,7 +152,6 @@ const settingsSchema = z.object({
   screenDisplay: z
     .object({
       showTime: z.boolean().optional(),
-      showDailyQuote: z.boolean().optional(),
       alwaysShowCategoryRail: z.boolean().optional(),
       showEmptyUncategorizedCategory: z.boolean().optional(),
       timeStyle: z
@@ -184,44 +179,6 @@ const settingsSchema = z.object({
     })
     .optional()
     .default(DEFAULT_SETTINGS.screenDisplay),
-  widgets: z
-    .object({
-      enabled: z.boolean(),
-      activeIds: z
-        .array(
-          z.enum([
-            "weather",
-            "calendar",
-            "world-clock",
-            "currency",
-            "hot-search",
-            "bookmark-stats",
-            "ai-progress",
-            "bookmark-health",
-            "recent-bookmarks",
-            "tag-overview",
-            "focus-timer",
-            "quick-note",
-            "daily-quote",
-          ]),
-        )
-        .min(2)
-        .max(8),
-      weatherLocationId: z.enum([
-        "beijing",
-        "shanghai",
-        "shenzhen",
-        "hong-kong",
-        "singapore",
-        "tokyo",
-        "london",
-        "new-york",
-      ]),
-      currencyBase: z.enum(["CNY", "USD", "EUR", "GBP", "JPY", "HKD", "SGD"]),
-      currencyQuote: z.enum(["CNY", "USD", "EUR", "GBP", "JPY", "HKD", "SGD"]),
-    })
-    .optional()
-    .default(DEFAULT_WIDGET_PREFERENCES),
   background: z
     .object({
       currentAssetId: z.string().max(500),
@@ -309,7 +266,7 @@ export function downloadBackup(document: BackupDocument): void {
   const url = URL.createObjectURL(blob);
   const anchor = documentElement("a");
   anchor.href = url;
-  anchor.download = `smart-ai-new-tab-backup-${date}.json`;
+  anchor.download = `ai-hub-backup-${date}.json`;
   anchor.click();
   URL.revokeObjectURL(url);
 }
@@ -412,7 +369,6 @@ export async function restoreBackupDocument(
     screenDisplay: normalizeScreenDisplayPreferences(
       parsed.settings.screenDisplay,
     ),
-    widgets: normalizeWidgetPreferences(parsed.settings.widgets),
     bookmarkHealth: normalizeBookmarkHealthPreferences(
       parsed.settings.bookmarkHealth,
     ),

@@ -1,6 +1,23 @@
 export const LAYOUT_VERSION = 3;
 
 export type BookmarkSource = "chrome" | "custom" | "preview";
+export type BookmarkTypeFacet =
+  | "tutorial"
+  | "tool"
+  | "resource"
+  | "documentation"
+  | "admin"
+  | "account"
+  | "collaboration"
+  | "reference"
+  | "payment";
+export type BookmarkLifecycleStatus =
+  | "new"
+  | "to-read"
+  | "reading"
+  | "practice"
+  | "mastered"
+  | "archived";
 export const CATEGORY_ICON_VALUES = [
   "briefcase",
   "bookmark",
@@ -80,6 +97,9 @@ export interface BookmarkRecord {
   aiCategory?: string;
   aiGroup?: string;
   dateAdded?: number;
+  facetTypes?: BookmarkTypeFacet[];
+  lifecycleStatus?: BookmarkLifecycleStatus;
+  projectIds?: string[];
 }
 
 export interface BookmarkGroup {
@@ -181,55 +201,12 @@ export type TimeStyle =
 
 export interface ScreenDisplayPreferences {
   showTime: boolean;
-  showDailyQuote: boolean;
   alwaysShowCategoryRail: boolean;
   showEmptyUncategorizedCategory: boolean;
   timeStyle: TimeStyle;
   showDate: boolean;
   showWeekday: boolean;
   showLunarDate: boolean;
-}
-
-export type WidgetId =
-  | "weather"
-  | "calendar"
-  | "world-clock"
-  | "currency"
-  | "hot-search"
-  | "bookmark-stats"
-  | "ai-progress"
-  | "bookmark-health"
-  | "recent-bookmarks"
-  | "tag-overview"
-  | "focus-timer"
-  | "quick-note"
-  | "daily-quote";
-
-export type WidgetWeatherLocationId =
-  | "beijing"
-  | "shanghai"
-  | "shenzhen"
-  | "hong-kong"
-  | "singapore"
-  | "tokyo"
-  | "london"
-  | "new-york";
-
-export type WidgetCurrencyCode =
-  | "CNY"
-  | "USD"
-  | "EUR"
-  | "GBP"
-  | "JPY"
-  | "HKD"
-  | "SGD";
-
-export interface WidgetPreferences {
-  enabled: boolean;
-  activeIds: WidgetId[];
-  weatherLocationId: WidgetWeatherLocationId;
-  currencyBase: WidgetCurrencyCode;
-  currencyQuote: WidgetCurrencyCode;
 }
 
 export type LanguagePreference =
@@ -251,8 +228,55 @@ export interface AppSettings {
   openInNewTab: boolean;
   bookmarkHealth: BookmarkHealthPreferences;
   screenDisplay: ScreenDisplayPreferences;
-  widgets: WidgetPreferences;
   background: BackgroundPreferences;
+}
+
+export interface HistoryEntry {
+  id: string;
+  url: string;
+  title: string;
+  visitCount: number;
+  lastVisitTime: number;
+}
+
+export interface HistoryQuery {
+  text: string;
+  startTime?: number;
+  endTime?: number;
+  maxResults?: number;
+}
+
+export interface UsageStat {
+  urlKey: string;
+  url: string;
+  title: string;
+  activeMs: number;
+  /** Effective foreground time grouped by the user's local calendar day. */
+  dailyActiveMs?: Record<string, number>;
+  lastActiveAt: number;
+  updatedAt: number;
+}
+
+export interface UsageSession {
+  tabId: number;
+  windowId: number;
+  url: string;
+  title: string;
+  startedAt: number;
+}
+
+export interface RankedBookmark {
+  bookmark: BookmarkRecord;
+  visitCount: number;
+  lastVisitTime: number;
+  activeMs: number;
+  score: number;
+}
+
+export interface HistoryDateGroup {
+  dateKey: string;
+  label: string;
+  entries: HistoryEntry[];
 }
 
 export type BookmarkHealthStatus =

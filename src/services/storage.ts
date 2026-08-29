@@ -1,4 +1,5 @@
 import { DEFAULT_SETTINGS } from "@/domain/constants";
+import type { BookmarkImportSummary } from "@/domain/bookmarkImport";
 import { normalizeBookmarkHealthPreferences } from "@/domain/bookmarkHealth";
 import type {
   AppSettings,
@@ -6,7 +7,6 @@ import type {
   WorkspaceLayout,
 } from "@/domain/types";
 import { normalizeScreenDisplayPreferences } from "@/domain/timeDisplay";
-import { normalizeWidgetPreferences } from "@/domain/widgets";
 
 const LAYOUT_KEY = "smartNewTab.layout.v1";
 const SETTINGS_KEY = "smartNewTab.settings.v1";
@@ -14,7 +14,8 @@ const CLOUD_STATE_KEY = "smartNewTab.cloudState.v1";
 const AI_ORGANIZATION_STATE_KEY = "smartNewTab.aiOrganization.v1";
 const AI_ORGANIZATION_BACKUP_KEY = "smartNewTab.aiOrganizationBackup.v1";
 const COMMAND_HISTORY_KEY = "smartNewTab.commandHistory.v1";
-// Stable storage namespace: preserve settings and layout across the SmartAINewTab rename.
+const BOOKMARK_IMPORT_KEY = "smartNewTab.bookmarkImport.v1";
+// Keep the legacy storage namespace so Ai Hub retains existing settings and layout.
 const PREVIEW_PREFIX = "smart-new-tab:";
 const COMMAND_HISTORY_LIMIT = 5;
 
@@ -51,6 +52,18 @@ export async function saveWorkspace(layout: WorkspaceLayout): Promise<void> {
     ...layout,
     updatedAt: Date.now(),
   });
+}
+
+export async function loadBookmarkImportSummary(): Promise<
+  BookmarkImportSummary | undefined
+> {
+  return getValue<BookmarkImportSummary>(BOOKMARK_IMPORT_KEY);
+}
+
+export async function saveBookmarkImportSummary(
+  summary: BookmarkImportSummary,
+): Promise<void> {
+  await setValue(BOOKMARK_IMPORT_KEY, summary);
 }
 
 export async function loadAiOrganizationState(): Promise<
@@ -134,9 +147,11 @@ export async function clearCommandHistory(): Promise<void> {
 
 export async function loadSettings(): Promise<AppSettings> {
   const stored = await getValue<Partial<AppSettings>>(SETTINGS_KEY);
+  const { widgets: _legacyWidgets, ...supportedStored } = (stored ?? {}) as
+    Partial<AppSettings> & { widgets?: unknown };
   const settings: AppSettings = {
     ...DEFAULT_SETTINGS,
-    ...stored,
+    ...supportedStored,
     cloudApiBaseUrl:
       stored?.cloudApiBaseUrl?.trim() || DEFAULT_SETTINGS.cloudApiBaseUrl,
     provider: {
@@ -147,7 +162,6 @@ export async function loadSettings(): Promise<AppSettings> {
       stored?.bookmarkHealth,
     ),
     screenDisplay: normalizeScreenDisplayPreferences(stored?.screenDisplay),
-    widgets: normalizeWidgetPreferences(stored?.widgets),
     background: {
       ...DEFAULT_SETTINGS.background,
       ...stored?.background,

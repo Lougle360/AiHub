@@ -79,4 +79,58 @@ describe("AI provider selection", () => {
       apiKey: "new-provider-key",
     });
   });
+
+  it("renders one requested settings section when embedded in the directory workspace", async () => {
+    const props = {
+      embedded: true,
+      embeddedNavigation: true,
+      initialSection: "overview" as const,
+      settings: DEFAULT_SETTINGS,
+      bookmarks: PREVIEW_BOOKMARKS,
+      jobs: [],
+      cloudState: { revision: 0 } as CloudState,
+      onSave: vi.fn(async () => true),
+      onStartTagging: vi.fn(async () => undefined),
+      onUndoAiOrganization: vi.fn(async () => undefined),
+      onCancelJob: vi.fn(async () => undefined),
+      onRetryJob: vi.fn(async () => undefined),
+      onExportBackup: vi.fn(async () => undefined),
+      onRestoreBackup: vi.fn(),
+      onGoogleLogin: vi.fn(async () => undefined),
+      onCloudLogout: vi.fn(async () => undefined),
+      onCloudUpload: vi.fn(async () => undefined),
+      onCloudRestore: vi.fn(async () => ({
+        matched: 0,
+        unmatched: 0,
+        ambiguous: 0,
+        layout: createPreviewWorkspace(),
+        settings: DEFAULT_SETTINGS,
+      })),
+    };
+    const { rerender } = render(createElement(SettingsPanel, props));
+
+    expect(screen.queryByRole("navigation", { name: "设置分类" })).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "设置中心", level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole("region", { name: "设置总览" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "AI 能力", level: 3 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "书签与数据", level: 3 })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "界面体验", level: 3 })).toBeInTheDocument();
+    expect(screen.getByRole("tablist", { name: "设置页面" })).toBeInTheDocument();
+    expect(screen.queryByRole("tab", { name: "屏幕展示" })).not.toBeInTheDocument();
+    for (const label of ["设置总览", "AI 与模型", "AI整理", "AI 标签任务", "书签体检", "备份与恢复", "账户与云同步", "背景与外观", "通用偏好"]) {
+      expect(screen.getByRole("tab", { name: label })).toBeInTheDocument();
+    }
+    fireEvent.click(screen.getByRole("button", { name: /打开 AI 与模型/ }));
+    expect(screen.getByRole("heading", { name: "AI 与模型", level: 2 })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "AI整理" }));
+    expect(screen.getByRole("heading", { name: "AI整理", level: 2 })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "AI 自动整理分类与分组" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("tab", { name: "通用偏好" }));
+    expect(screen.getByRole("heading", { name: "通用偏好", level: 2 })).toBeInTheDocument();
+
+    rerender(createElement(SettingsPanel, { ...props, initialSection: "backup" }));
+    await waitFor(() =>
+      expect(screen.getByRole("heading", { name: "备份与恢复", level: 2 })).toBeInTheDocument(),
+    );
+  });
 });

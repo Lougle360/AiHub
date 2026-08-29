@@ -26,7 +26,7 @@ export const BUILTIN_BACKGROUNDS: readonly BackgroundAsset[] = [
     category: "nature",
     url: "/assets/misty-mountains.png",
     thumbnailUrl: "/assets/misty-mountains.png",
-    attribution: "OpenAI ImageGen 为 SmartAINewTab 生成",
+    attribution: "OpenAI ImageGen 为 Ai Hub 生成",
     license: "Project-generated asset",
   },
   {
@@ -36,7 +36,7 @@ export const BUILTIN_BACKGROUNDS: readonly BackgroundAsset[] = [
     category: "ocean",
     url: "/assets/backgrounds/sea-cliffs.webp",
     thumbnailUrl: "/assets/backgrounds/sea-cliffs.webp",
-    attribution: "OpenAI ImageGen 为 SmartAINewTab 生成（2026-08-08）",
+    attribution: "OpenAI ImageGen 为 Ai Hub 生成（2026-08-08）",
     license: "Project-generated asset",
   },
   {
@@ -46,7 +46,7 @@ export const BUILTIN_BACKGROUNDS: readonly BackgroundAsset[] = [
     category: "nature",
     url: "/assets/backgrounds/emerald-forest.webp",
     thumbnailUrl: "/assets/backgrounds/emerald-forest.webp",
-    attribution: "OpenAI ImageGen 为 SmartAINewTab 生成（2026-08-08）",
+    attribution: "OpenAI ImageGen 为 Ai Hub 生成（2026-08-08）",
     license: "Project-generated asset",
   },
   {
@@ -56,7 +56,7 @@ export const BUILTIN_BACKGROUNDS: readonly BackgroundAsset[] = [
     category: "nature",
     url: "/assets/backgrounds/snow-peaks.webp",
     thumbnailUrl: "/assets/backgrounds/snow-peaks.webp",
-    attribution: "OpenAI ImageGen 为 SmartAINewTab 生成（2026-08-08）",
+    attribution: "OpenAI ImageGen 为 Ai Hub 生成（2026-08-08）",
     license: "Project-generated asset",
   },
   {
@@ -66,7 +66,7 @@ export const BUILTIN_BACKGROUNDS: readonly BackgroundAsset[] = [
     category: "minimal",
     url: "/assets/backgrounds/copper-dunes.webp",
     thumbnailUrl: "/assets/backgrounds/copper-dunes.webp",
-    attribution: "OpenAI ImageGen 为 SmartAINewTab 生成（2026-08-08）",
+    attribution: "OpenAI ImageGen 为 Ai Hub 生成（2026-08-08）",
     license: "Project-generated asset",
   },
   {
@@ -76,7 +76,7 @@ export const BUILTIN_BACKGROUNDS: readonly BackgroundAsset[] = [
     category: "space",
     url: "/assets/backgrounds/alpine-milky-way.webp",
     thumbnailUrl: "/assets/backgrounds/alpine-milky-way.webp",
-    attribution: "OpenAI ImageGen 为 SmartAINewTab 生成（2026-08-08）",
+    attribution: "OpenAI ImageGen 为 Ai Hub 生成（2026-08-08）",
     license: "Project-generated asset",
   },
 ] as const;

@@ -43,7 +43,7 @@ beforeEach(async () => {
     .run();
 });
 
-describe("SmartAINewTab sync worker", () => {
+describe("Ai Hub sync worker", () => {
   it("reports health", async () => {
     const response = await exports.default.fetch(
       new Request("http://localhost/health"),
@@ -78,7 +78,7 @@ describe("SmartAINewTab sync worker", () => {
           category: "ocean",
           width: "1672",
           height: "941",
-          attribution: "SmartAINewTab 原创",
+          attribution: "Ai Hub 原创",
         },
       },
     );
@@ -96,7 +96,7 @@ describe("SmartAINewTab sync worker", () => {
           category: "ocean",
           width: 1672,
           height: 941,
-          attribution: "SmartAINewTab 原创",
+          attribution: "Ai Hub 原创",
           license: "Project-generated asset",
         },
       ],

@@ -1,8 +1,9 @@
 import { nanoid } from "nanoid";
 import { PREVIEW_BOOKMARKS } from "@/domain/seed";
-import type { BookmarkDraft, BookmarkRecord } from "@/domain/types";
+import type { BookmarkDraft, BookmarkRecord, HistoryEntry, HistoryQuery, UsageStat } from "@/domain/types";
 import { isChromeDefaultRootFolder } from "@/domain/bookmarkFolders";
-import { enrichWithMetadata, saveEditableTags } from "./database";
+import { enrichWithMetadata, listUsageStats, saveEditableTags } from "./database";
+import { normalizeHistoryUrl } from "@/domain/history";
 import { requestHostPermissions } from "./hostPermissions";
 
 export interface AppRuntime {
@@ -18,6 +19,8 @@ export interface AppRuntime {
   faviconUrl(bookmark: BookmarkRecord): string | undefined;
   requestHostPermissions(endpoints: string[]): Promise<boolean>;
   notifyBackground(): Promise<void>;
+  searchHistory(query: HistoryQuery): Promise<HistoryEntry[]>;
+  loadUsageStats(): Promise<UsageStat[]>;
 }
 
 let previewBookmarks = structuredClone(PREVIEW_BOOKMARKS);
@@ -68,9 +71,8 @@ export function createPreviewRuntime(): AppRuntime {
       previewBookmarks.push(...restored);
       return restored;
     },
-    async openUrl(url, newTab) {
-      if (newTab) window.open(url, "_blank", "noopener,noreferrer");
-      else window.location.assign(url);
+    async openUrl(url, _newTab) {
+      window.open(url, "_blank", "noopener,noreferrer");
     },
     faviconUrl(bookmark) {
       return `https://icons.duckduckgo.com/ip3/${new URL(bookmark.url).hostname}.ico`;
@@ -80,6 +82,21 @@ export function createPreviewRuntime(): AppRuntime {
     },
     async notifyBackground() {
       return;
+    },
+    async searchHistory(query) {
+      const now = Date.now();
+      const samples = previewBookmarks.slice(0, 24).map((bookmark, index) => ({
+        id: `preview-history-${index}`,
+        url: bookmark.url,
+        title: bookmark.title,
+        visitCount: Math.max(1, 18 - index),
+        lastVisitTime: now - index * 3_600_000,
+      }));
+      const text = query.text.trim().toLocaleLowerCase();
+      return samples.filter((entry) => !text || `${entry.title} ${entry.url}`.toLocaleLowerCase().includes(text)).slice(0, query.maxResults ?? 100);
+    },
+    async loadUsageStats() {
+      return [];
     },
   };
 }
@@ -163,9 +180,8 @@ export function createChromeRuntime(): AppRuntime {
       }
       return restored;
     },
-    async openUrl(url, newTab) {
-      if (newTab) await chrome.tabs.create({ url });
-      else location.assign(url);
+    async openUrl(url, _newTab) {
+      await chrome.tabs.create({ url });
     },
     faviconUrl(bookmark) {
       return chrome.runtime.getURL(
@@ -177,6 +193,27 @@ export function createChromeRuntime(): AppRuntime {
     },
     async notifyBackground() {
       await chrome.runtime.sendMessage({ type: "ai:pump" });
+    },
+    async searchHistory(query) {
+      const entries = await chrome.history.search({
+        text: query.text,
+        startTime: query.startTime,
+        endTime: query.endTime,
+        maxResults: query.maxResults ?? 100,
+      });
+      return entries.flatMap((entry, index) => {
+        if (!entry.url || !entry.lastVisitTime || !normalizeHistoryUrl(entry.url)) return [];
+        return [{
+          id: entry.id || `${entry.lastVisitTime}-${index}`,
+          url: entry.url,
+          title: entry.title || new URL(entry.url).hostname,
+          visitCount: entry.visitCount ?? 1,
+          lastVisitTime: entry.lastVisitTime,
+        }];
+      });
+    },
+    async loadUsageStats() {
+      return listUsageStats();
     },
   };
 }

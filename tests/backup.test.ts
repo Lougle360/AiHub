@@ -26,7 +26,7 @@ const original: BookmarkRecord = {
 
 describe("full backup and restore", () => {
   beforeEach(async () => {
-    await database.metadata.clear();
+    await Promise.all([database.metadata.clear(), database.usage.clear()]);
   });
 
   it("exports layout and metadata without the provider API key", async () => {
@@ -280,6 +280,50 @@ describe("full backup and restore", () => {
     );
   });
 
+  it("never includes local history dwell statistics", async () => {
+    await database.usage.put({
+      urlKey: "https://private-history.example/path",
+      url: "https://private-history.example/path",
+      title: "Private history",
+      activeMs: 90_000,
+      lastActiveAt: 123,
+      updatedAt: 123,
+    });
+    const backup = await createBackupDocument(
+      buildWorkspaceFromBookmarks([original]),
+      DEFAULT_SETTINGS,
+      [original],
+    );
+    const raw = serializeBackup(backup);
+    expect(raw).not.toContain("private-history.example");
+    expect(raw).not.toContain("activeMs");
+  });
+
+  it("accepts old widget fields without restoring removed homepage features", async () => {
+    const backup = await createBackupDocument(
+      buildWorkspaceFromBookmarks([original]),
+      DEFAULT_SETTINGS,
+      [original],
+    );
+    Object.assign(backup.settings, {
+      widgets: {
+        enabled: true,
+        activeIds: ["weather", "calendar"],
+        weatherLocationId: "shanghai",
+        currencyBase: "CNY",
+        currencyQuote: "USD",
+      },
+    });
+
+    const result = await restoreBackupDocument(
+      serializeBackup(backup),
+      [original],
+      DEFAULT_SETTINGS,
+    );
+
+    expect(result.settings).not.toHaveProperty("widgets");
+  });
+
   it("restores legacy clock styles and fills independent content switches", async () => {
     const backup = await createBackupDocument(
       buildWorkspaceFromBookmarks([original]),
@@ -300,7 +344,6 @@ describe("full backup and restore", () => {
 
     expect(result.settings.screenDisplay).toEqual({
       showTime: true,
-      showDailyQuote: false,
       alwaysShowCategoryRail: true,
       showEmptyUncategorizedCategory: true,
       timeStyle: "minimal",

@@ -5,95 +5,65 @@
 <h1 align="center">Ai Hub</h1>
 
 <p align="center">
-  一个本地优先、AI 可选、不会擅自重排原生书签的 Chrome 新标签页。
+  为“找到收藏过和浏览过的网址”而设计的本地优先 Chrome 新标签页。
 </p>
 
 <p align="center">
-  <a href="https://github.com/zuogl/SmartAINewTab/actions/workflows/ci.yml"><img src="https://github.com/zuogl/SmartAINewTab/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/Lougle360/AiHub/actions/workflows/ci.yml"><img src="https://github.com/Lougle360/AiHub/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-blue.svg" alt="Apache License 2.0"></a>
   <img src="https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4" alt="Chrome Manifest V3">
+  <img src="https://img.shields.io/badge/data-local--first-17382f" alt="Local first">
 </p>
 
-<p align="center">
-  <a href="https://smartainewtab.online">官方网站</a> ·
-  <a href="https://github.com/zuogl/SmartAINewTab">源代码仓库</a> ·
-  Chrome Web Store 审核中
-</p>
+Ai Hub 不是一个把天气、时钟和搜索引擎堆在一起的通用导航页。它把 Chrome 书签和本机
+浏览记录组织成一个可搜索、可分类、可逐层筛选的个人网址目录。
 
-Ai Hub 使用 Chrome 原生书签和本机浏览记录作为数据源，在新标签页中提供分类、分组、
-图标网格、统一搜索、访问记录找回、AI 整理和书签体检。没有 AI Key、没有云账户时，
-书签展示、管理、访问记录筛选和本地搜索仍然可以正常使用。
+项目只有一个核心目标：**让你更快找回收藏过、使用过或曾经浏览过的网址。**
 
-![Ai Hub 首页](store-assets/screenshots/01-home.png)
+## 当前产品
 
-## 功能亮点
+### 1. 沉浸式首页
 
-- **不破坏原生书签**：分类、分组和个性排序保存在独立的 sidecar 布局中，拖拽操作不会
-  擅自移动 Chrome 原生书签文件夹。
-- **统一搜索入口**：支持 Google、百度、Bing、DuckDuckGo 网页搜索，以及跨全部书签的
-  本地搜索和自然语言检索。
-- **电商式访问记录找回**：按规范化网址合并重复访问，提供独立的二、三级分类、6 个快捷
-  视图、横向多层筛选、排序和每页 30 条分页。
-- **可选 AI 整理**：通过用户自备的 API Key（BYOK）生成标签、摘要和分类建议；任务支持
-  查看进度、取消、重试，并可在 Manifest V3 service worker 重启后继续。
-- **完整书签管理**：创建和编辑分类、分组、书签与标签，支持拖拽排序、右键菜单、当前页或
-  新标签页打开。
-- **书签体检**：检测重复链接、失效链接、访问受限和跳转异常；支持打开验证、复检、忽略、
-  删除以及地址修复前预览。
-- **备份与恢复**：支持本地 JSON 导入导出；可选云备份在浏览器端加密后再上传，服务端无法
-  解密书签内容。
-- **个性化新标签页**：提供摄影背景、背景轮播、小组件、时间样式和右侧分类导航。
-- **多语言界面**：支持简体中文、繁體中文、English、日本語、한국어以及跟随浏览器。
+- 顶部只提供站内本地网址 AI 搜索，不再混入 Google 等外部网页搜索。
+- 聚焦搜索框时，根据本地分类、标签和收藏内容给出 5 条搜索建议。
+- 展示最近常用网址，并按真实访问频率排序。
+- 用稳定的分类目录浏览全部收藏，而不是依赖用户记住准确关键词。
 
-| 全部书签搜索 | AI 标签与编辑 |
-| --- | --- |
-| ![全部书签搜索](store-assets/screenshots/02-search.png) | ![AI 标签与编辑](store-assets/screenshots/04-tags.png) |
+### 2. 收藏网址目录
 
-| 自然语言命令 | 书签体检 |
-| --- | --- |
-| ![自然语言命令](store-assets/screenshots/03-command.png) | ![书签体检](store-assets/screenshots/05-health.png) |
+- 打开“收藏网址”时默认显示全部网址。
+- 左侧永久保留二级和三级栏目，可以像浏览电商类目一样逐层缩小范围。
+- 每个三级分类显示网址数量，避免进入空分类后才发现没有内容。
+- “其它分类”固定放在分类列表末尾。
+- 支持按网站类型、使用状态和项目等条件组合筛选。
+- 支持常用网址、最近使用、最近新增和长期未用等快捷视图。
 
-## 访问记录目录
+### 3. 历史记录找回
 
-访问记录页是左侧固定顶级栏目“访问记录”的完整主体页，目标是像在电商网站找商品一样，
-快速找回曾经访问过的网页：
+- 打开“历史记录”时默认显示全部网址，而不是默认进入某个分类。
+- 历史记录使用独立的二级、三级分类体系，不与收藏分类混在一起。
+- 默认只展开搜索、网站类型和访问时间，其他条件按需展开。
+- 按规范化网址聚合重复记录，保留累计访问次数和最近访问时间。
+- 可以继续按分类、时间、访问频率、收藏状态和资源归属缩小范围。
 
-- 左侧展示独立于书签的二、三级网站分类；一个网址可以命中多个三级分类。
-- 主体顶部提供“智能找回、全部网址、最近任务、最近反复访问、我的资源、未收藏高频”
-  6 个快捷视图。
-- 搜索框下方按网站类型、访问时间、登录要求、资源归属、访问频率和收藏状态等维度横向筛选；
-  同一行多选取并集，不同行取交集。
-- 结果按规范化网址去重，保留累计访问次数和最后访问时间，并支持综合、最近访问、访问次数
-  和标题排序。
-- 页面固定每页显示 30 条，避免历史记录较多时一次加载过长。
+### 4. 综合搜索与设置中心
 
-当前实现边界：
+- “综合搜索”同时查找收藏网址和浏览记录。
+- 设置中心集中管理 AI Provider、自动整理、书签体检、备份恢复、云同步、语言、打开方式和背景外观。
+- 没有配置 AI Key 时，本地目录、筛选、普通搜索、书签管理和历史记录仍可正常使用。
 
-- 数据事实来自 Chrome History API；当前阶段没有把网页正文或全部访问事件另存到独立数据库。
-- 历史记录只有 Chrome 提供的标题、网址、访问次数和最后访问时间。只有与现有书签匹配时，
-  才复用书签中已有的摘要、项目和标签；没有正文时明确显示“尚未保存正文”，不会生成伪摘要。
-- “最近任务”目前是最近 7 天访问活动的临时视图，还不是 AI 自动识别任务。
-- “我的资源候选”可以由规则辅助发现，但只有用户明确标注后才进入“我的资源”。
+## 本地优先与 AI 边界
 
-完整的交互和数据边界见
-[访问记录电商式检索设计](docs/superpowers/specs/2026-08-29-browser-history-commerce-search-design.md)。
+Ai Hub 默认使用 Chrome 原生书签、本机浏览记录和扩展本地存储：
 
-## 隐私原则
+- 不内置或共享任何 AI Provider API Key。
+- AI 功能采用 BYOK；只有用户主动启用时才连接用户选择的 Provider。
+- Provider Key 只保存在本机，不进入源码、普通备份或云备份。
+- 浏览记录只从本机 Chrome 读取，不会自动上传到云端。
+- 普通功能不依赖 AI，包括目录浏览、本地搜索、组合筛选、书签管理、体检和本地备份。
+- 可选云备份在浏览器端加密后上传；恢复密码和未加密书签不会发送到服务端。
 
-Ai Hub 默认在本地处理和保存书签数据。联网功能由用户主动使用或明确开启，并按需
-申请对应网站的可选访问权限。
-
-- 不内置任何 AI Provider API Key；API Key 只保存在本机，不进入本地导出或云备份。
-- 使用 AI 功能时，只向用户选择的 Provider 发送完成当前任务所需的书签元数据；不发送网页正文。
-- 不使用 content script，不注入用户访问的网页，也不申请 `cookies` 权限。
-- 页面元数据、favicon 和常规书签体检请求不携带登录 Cookie。
-- 浏览记录只从本机 Chrome 读取，不进入书签备份，也不会自动上传到云端。
-- 访问记录目录不会展示 URL 查询参数；用于目录归一化和检索的地址会移除常见跟踪参数，
-  以及疑似 API Key、Token、Session、密码等敏感参数。
-- 云备份是可选功能，备份内容在浏览器中完成端到端加密；恢复密码不会上传，服务端无法代为找回。
-- 不出售用户数据，不接入广告或用户画像 SDK。
-
-完整的数据范围、第三方处理者和删除方式请阅读[隐私政策](docs/PRIVACY.md)。
+更完整的数据范围和联网边界见[隐私政策](docs/PRIVACY.md)。
 
 ## 从源码安装
 
@@ -103,11 +73,11 @@ Ai Hub 默认在本地处理和保存书签数据。联网功能由用户主动�
 - Node.js 22 或更高版本
 - npm
 
-### 构建扩展
+### 构建
 
 ```bash
-git clone https://github.com/zuogl/SmartAINewTab.git
-cd SmartAINewTab
+git clone https://github.com/Lougle360/AiHub.git
+cd AiHub
 npm ci
 npm run build
 ```
@@ -115,119 +85,81 @@ npm run build
 构建完成后：
 
 1. 打开 `chrome://extensions`；
-2. 开启右上角的“开发者模式”；
+2. 开启“开发者模式”；
 3. 点击“加载已解压的扩展程序”；
-4. 选择项目中的 `.output/chrome-mv3` 目录；
+4. 选择项目中的 `.output/chrome-mv3`；
 5. 打开一个新标签页。
 
-> 从源码构建的扩展与已经提交审核的 Chrome Web Store 版本是独立安装实例，本地数据不会自动共享。商店审核通过并公开上架前，请勿把源码安装视为商店安装。
-
-## 本地开发
-
-安装依赖后，可以选择普通浏览器预览或真实扩展环境：
+## 本地开发与验证
 
 ```bash
-# 快速预览界面，默认访问 http://localhost:5173
+# 浏览器页面预览，默认地址 http://localhost:5173
 npm run dev
 
-# 在 WXT 扩展开发环境中运行
+# WXT 扩展开发环境
 npm run dev:extension
 
-# 完整检查并生成固定开发 ID 的本地可加载版本
+# 类型检查、测试和 Chrome MV3 构建
+npm run check
+
+# 生成固定开发 ID 的本地可加载插件
 npm run release:local
 ```
 
-执行完成后，打开 `chrome://extensions`，开启“开发者模式”，选择“加载已解压的扩展程序”，
-加载项目内的 `release/AiHub-local-extension` 目录。随后打开一个新标签页，点击最左侧的
-时钟图标即可查看“访问记录”页面。
+`npm run release:local` 会执行完整检查，并把验证后的插件原子更新到：
 
-版本分为两条相互独立的线：`package.json` 保存 Chrome Web Store 三段正式版本，例如
-`0.0.6`；`development-build.json` 保存自动递增的开发构建号。本地发布 manifest 会显示
-`0.0.6.1` / `0.0.6-dev.1`，但不会消耗或改写正式版本号。
-
-日常开发包固定使用 ID `akbemgeeppcdocpjimlkbhfoambjigej`。如需验证生产 ID
-`hdajgpnnncgdddpjbdggaochnbgpfngl` 的 OAuth、来源白名单或回调地址，请从 Chrome Web
-Store Developer Dashboard 的 **Package → View public key** 复制公钥，保存到被 Git 忽略的
-`config/production-extension-public-key.txt`，再运行：
-
-```bash
-npm run release:production-id
+```text
+release/AiHub-local-extension
 ```
 
-该命令会先由公钥计算并强制核对生产 ID，再把产物写入独立的
-`release/AiHub-production-id-qa-extension`。请仅在不安装商店版的独立 Chrome
-Profile 中加载，避免测试代码接触正式扩展的本地数据。公钥可以用于 ID 校验；任何私钥、
-签名密钥或 OAuth Secret 都不得放入项目。
-
-提交改动前运行完整检查：
-
-```bash
-npm run check
-```
-
-该命令会检查公开仓库边界、背景素材、第三方许可证、版本配置、TypeScript、测试和 Chrome
-MV3 构建。
-更多开发约定见[贡献指南](CONTRIBUTING.md)。
-
-## 可选 AI Provider
-
-AI 功能采用 BYOK 模式。用户可以在设置中选择预置 Provider，或填写兼容接口的 endpoint、
-模型和自己的 API Key。项目不会在源码中提供共享密钥，也不会代理或转售模型额度。
-
-没有配置 Provider 时，以下功能仍然可用：
-
-- 新标签页和原生书签管理；
-- 分类、分组、排序与手动标签；
-- 基于标题、URL、标签和分类的本地搜索；
-- 本地备份与恢复；
-- 不依赖 AI 的书签体检和个性化功能。
-
-## 可选云同步
-
-仓库中的 [`worker/`](worker/) 提供基于 Cloudflare Workers、D1 和私有 R2 的自托管同步后端，
-用于 Google OAuth、会话管理和加密备份的版本化存储。Worker 不接收 AI Provider API Key，
-也无法解密用户备份。
-
-部署前请阅读 [Worker 说明](worker/README.md)。Google OAuth、Cloudflare 资源和生产环境允许列表
-需要由部署者自行配置；克隆并构建扩展本身不会自动创建或启用云服务。
+本地开发包使用固定扩展 ID `akbemgeeppcdocpjimlkbhfoambjigej`。正式商店包与本地开发包
+采用独立的版本和身份流程，具体规则见 [Chrome Web Store 文档](docs/CHROME_WEB_STORE.md)。
 
 ## 技术栈
 
-- [WXT](https://wxt.dev/) + React + TypeScript
-- Chrome Manifest V3、Bookmarks API、History API、Tabs API、Storage API、Alarms API 和 Identity API
+- WXT、React、TypeScript
+- Chrome Manifest V3
+- Chrome Bookmarks、History、Tabs、Storage、Alarms、Identity API
 - IndexedDB / Dexie
-- Vitest
-- 可选 Cloudflare Workers + D1 + R2
+- Fuse.js
+- Vitest 与 Testing Library
+- 可选 Cloudflare Workers、D1、R2 云同步后端
 
-主要目录：
+## 目录结构
 
 ```text
-src/          扩展界面、领域模型和浏览器服务
-worker/       可选的 Cloudflare 同步后端
-docs/         架构、隐私、安全边界和资源归属文档
-store-assets/ 商店展示素材及其可编辑源文件
-scripts/      构建、检查和公开发布辅助脚本
+src/app/        首页、收藏、历史、搜索和设置界面
+src/domain/     分类、检索、历史、使用统计等领域逻辑
+src/services/   Chrome API、本地数据库、备份和 AI 服务
+src/styles/     Ai Hub 视觉系统与页面样式
+tests/          单元测试和交互回归测试
+worker/         可选的自托管加密同步后端
+docs/           隐私、安全、设计和发布文档
+scripts/        构建、检查、截图和发布工具
 ```
+
+## 当前边界
+
+- 历史记录可用信息受 Chrome History API 限制；没有网页正文时不会生成伪摘要。
+- AI 分类质量取决于用户选择的模型、书签标题、网址和已有标签质量。
+- 云同步后端需要部署者自行配置 Cloudflare 和 Google OAuth；克隆源码不会自动启用云服务。
+- Chrome Web Store 是否上架应以实际商店页面为准，源码可构建不等于商店审核通过。
 
 ## 文档
 
-- [架构说明](docs/ARCHITECTURE.md)
-- [访问记录电商式检索设计](docs/superpowers/specs/2026-08-29-browser-history-commerce-search-design.md)
+- [收藏首页设计](docs/superpowers/specs/2026-08-29-bookmark-marketplace-home-design.md)
+- [历史记录检索设计](docs/superpowers/specs/2026-08-29-browser-history-commerce-search-design.md)
 - [隐私政策](docs/PRIVACY.md)
 - [贡献指南](CONTRIBUTING.md)
 - [安全政策](SECURITY.md)
 - [更新记录](CHANGELOG.md)
-- [素材与第三方归属](docs/ATTRIBUTION.md)
+- [第三方素材与归属](docs/ATTRIBUTION.md)
 
-## 参与贡献
+## 开源来源与许可证
 
-Issue 和 Pull Request 都欢迎。提交前请先阅读[贡献指南](CONTRIBUTING.md)，并确保示例、日志和
-截图中不包含 API Key、Token、Cookie、恢复密码、邮箱或私人书签内容。
+Ai Hub 从 [zuogl/SmartAINewTab](https://github.com/zuogl/SmartAINewTab) 的公开代码和工程基础
+起步，此后围绕个人网址目录进行了持续重构。感谢原项目及其贡献者。
 
-安全漏洞请遵循[安全政策](SECURITY.md)进行私密报告，不要在公开 Issue 中披露可利用细节。
-
-## 许可证
-
-项目源码采用 [Apache License 2.0](LICENSE)。第三方依赖、字体、图标和素材仍分别遵循其
-原始许可证，详见 [NOTICE](NOTICE)、[第三方许可证汇总](public/THIRD_PARTY_NOTICES.txt)和
-[归属说明](docs/ATTRIBUTION.md)。Apache-2.0 不授予项目名称、图标或其他商标权利。
+项目继续采用 [Apache License 2.0](LICENSE)。第三方依赖、字体、图标和素材分别遵循其原始
+许可证，详见 [NOTICE](NOTICE)、[第三方许可证汇总](public/THIRD_PARTY_NOTICES.txt)和
+[归属说明](docs/ATTRIBUTION.md)。
